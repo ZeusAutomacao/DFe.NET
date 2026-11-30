@@ -1,6 +1,7 @@
 ﻿using NFe.Danfe.PdfClown.Elementos;
 using NFe.Danfe.PdfClown.Enumeracoes;
 using NFe.Danfe.PdfClown.Modelo;
+using NFe.Danfe.PdfClown.Tools;
 
 namespace NFe.Danfe.PdfClown.Blocos
 {
@@ -18,10 +19,19 @@ namespace NFe.Danfe.PdfClown.Blocos
                     .ComCampoNumerico("VALOR DO ICMS ST", m.ValorIcmsSt)
                     .ComCampoNumerico("VALOR DO IPI", m.ValorIpi)
                     .ComLargurasIguais();
-                if (ViewModel.ExibirIcmsInterestadual && (m.vICMSUFDest.HasValue || m.vFCPUFDest.HasValue))
-                    AdicionarLinhaCampos()
+                if (m.vFCP > 0 || m.vFCPST > 0 || m.vICMSUFDest > 0 || m.vFCPUFDest > 0)
+                    AdicionarLinhaCampos(tracejada: true)
+                        .ComCampoNumerico("VALOR DO FCP", m.vFCP)
+                        .ComCampoNumerico("VALOR DO FCP RETIDO POR ST", m.vFCPST)
                         .ComCampoNumerico("VALOR DO DIFAL NA UF DE DESTINO", m.vICMSUFDest)
                         .ComCampoNumerico("VALOR DO FCP NA UF DE DESTINO", m.vFCPUFDest)
+                        .ComLargurasIguais();
+                if (m.qBCMono.HasValue || m.vICMSMono.HasValue || m.qBCMonoReten.HasValue || m.vICMSMonoReten.HasValue)
+                    AdicionarLinhaCampos(tracejada: true)
+                        .ComCampo("BC (QTD.) ICMS MONOFÁSICO", m.qBCMono.Formatar("#,##0.00##"), AlinhamentoHorizontal.Direita)
+                        .ComCampoNumerico("VALOR DO ICMS MONOFÁSICO", m.vICMSMono)
+                        .ComCampo("BC (QTD.) MONO POR RETENÇÃO", m.qBCMonoReten.Formatar("#,##0.00##"), AlinhamentoHorizontal.Direita)
+                        .ComCampoNumerico("ICMS MONOFÁSICO POR RETENÇÃO", m.vICMSMonoReten)
                         .ComLargurasIguais();
                 return;
             }

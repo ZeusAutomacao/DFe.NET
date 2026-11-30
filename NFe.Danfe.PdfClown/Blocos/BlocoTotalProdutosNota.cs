@@ -18,7 +18,10 @@ namespace NFe.Danfe.PdfClown.Blocos
                 .ComCampoNumerico("DESCONTO", m.Desconto)
                 .ComCampoNumerico("OUTRAS DESPESAS", m.OutrasDespesas)
                 .ComLargurasIguais();
-            AdicionarLinhaCampos().ComCampoNumerico("VALOR TOTAL DA NOTA", m.ValorTotalNota).ComLargurasIguais();
+            AdicionarLinhaCampos()
+                .ComCampoNumerico("VALOR TOTAL DA NOTA", m.ValorTotalNota)
+                .ComElemento(new ElementoVazio())
+                .ComLarguras(20, 80);
         }
 
         public override PosicaoBloco Posicao => PosicaoBloco.Topo;

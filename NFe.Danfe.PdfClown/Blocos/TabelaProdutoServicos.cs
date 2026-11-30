@@ -22,7 +22,7 @@ namespace NFe.Danfe.PdfClown.Blocos
             var ac = AlinhamentoHorizontal.Centro;
             var ae = AlinhamentoHorizontal.Esquerda;
 
-            Tabela = new Tabela(Estilo);
+            Tabela = new Tabela(Estilo) { SeparadorTracejado = !viewModel.ExibirTributosRtc };
             var cabecalho4 = ViewModel.Emitente.CRT == "3" ? "O/CST" : "O/CSOSN";
 
             if (ViewModel.ExibirTributosRtc)
@@ -82,18 +82,18 @@ namespace NFe.Danfe.PdfClown.Blocos
                 {
                     Tabela.AdicionarLinha(new List<string>
                     {
-                        p.DescricaoCompleta + "\nNCM " + p.Ncm +
+                        p.Codigo + " " + p.DescricaoCompleta + "\nNCM " + p.Ncm +
                             (string.IsNullOrEmpty(p.ClassificacaoTributariaIbsCbs) ? "" : " / cClassTrib " + p.ClassificacaoTributariaIbsCbs),
                         (p.PossuiCsosn ? "O/CSOSN " : "O/CST ") + p.OCst + "\nCFOP " + p.Cfop.ToString(),
-                        p.Quantidade.Formatar() + "\n[" + p.Unidade + "]",
-                        p.ValorUnitario.Formatar(),
+                        p.Quantidade.Formatar("#,##0.00##") + "\n[" + p.Unidade + "]",
+                        p.ValorUnitarioDecimal.ToString("#,##0.00########", Formatador.Cultura),
                         p.ValorTotal.Formatar(),
-                        "ICMS\t" + Numero(p.BaseIcms) + "\nIBS/CBS\t" + Numero(p.BaseIbsCbs) +
+                        "ICMS\t" + Numero(p.BaseIcmsInformado) + "\nIBS/CBS\t" + Numero(p.BaseIbsCbs) +
                             "\nIS\t" + Numero(p.BaseImpostoSeletivo) + "\nIPI\t" + Numero(p.BaseIpi),
-                        "ICMS\t" + Percentual(p.AliquotaIcms) + "\tCBS\t" + Percentual(p.AliquotaCbs) +
+                        "ICMS\t" + Percentual(p.AliquotaIcmsInformado) + "\tCBS\t" + Percentual(p.AliquotaCbs) +
                             "\nIBS UF\t" + Percentual(p.AliquotaIbsUf) + "\tIPI\t" + Percentual(p.AliquotaIpi) +
                             "\nIBS MUN\t" + Percentual(p.AliquotaIbsMunicipio) + "\tIS\t" + Percentual(p.AliquotaImpostoSeletivo),
-                        "ICMS\t" + Numero(p.ValorIcms) + "\tCBS\t" + Numero(p.ValorCbs) +
+                        "ICMS\t" + Numero(p.ValorIcmsInformado) + "\tCBS\t" + Numero(p.ValorCbs) +
                             "\nIBS UF\t" + Numero(p.ValorIbsUf) + "\tIPI\t" + Numero(p.ValorIpi) +
                             "\nIBS MUN\t" + Numero(p.ValorIbsMunicipio) + "\tIS\t" + Numero(p.ValorImpostoSeletivo)
                     });
@@ -123,8 +123,8 @@ namespace NFe.Danfe.PdfClown.Blocos
 
         private static string Numero(decimal? valor) => valor?.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")) ?? "";
         private static string Numero(double? valor) => valor?.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("pt-BR")) ?? "";
-        private static string Percentual(decimal? valor) => valor.HasValue ? Numero(valor) + "%" : "";
-        private static string Percentual(double? valor) => valor.HasValue ? Numero(valor) + "%" : "";
+        private static string Percentual(decimal? valor) => valor.HasValue ? valor.Value.ToString("0.00##", Formatador.Cultura) + "%" : "";
+        private static string Percentual(double? valor) => valor.HasValue ? valor.Value.ToString("0.00##", Formatador.Cultura) + "%" : "";
 
         public override void Draw(Gfx gfx)
         {

@@ -11,7 +11,7 @@ namespace NFe.Danfe.PdfClown.Blocos
         public BlocoTotalIbsCbsIs(DanfeViewModel viewModel, Estilo estilo) : base(viewModel, estilo)
         {
             var m = viewModel.CalculoImposto;
-            var linha = AdicionarLinhaCampos()
+            AdicionarLinhaCampos()
                 .ComCampoNumerico("VALOR DA CBS", (double?)m.ValorCbs)
                 .ComCampoNumerico("VALOR DO IBS UF", (double?)m.ValorIbsUf)
                 .ComCampoNumerico("VALOR DO IBS MUNICÍPIO", (double?)m.ValorIbsMunicipio)
@@ -21,7 +21,7 @@ namespace NFe.Danfe.PdfClown.Blocos
             if (m.ValorIbsMono.HasValue || m.ValorCbsMono.HasValue ||
                 m.ValorIbsMonoReten.HasValue || m.ValorCbsMonoReten.HasValue)
             {
-                AdicionarLinhaCampos()
+                AdicionarLinhaCampos(tracejada: true)
                     .ComCampoNumerico("VALOR DO IBS MONOFÁSICO", (double?)m.ValorIbsMono)
                     .ComCampoNumerico("VALOR DA CBS MONOFÁSICA", (double?)m.ValorCbsMono)
                     .ComCampoNumerico("IBS MONOFÁSICO POR RETENÇÃO", (double?)m.ValorIbsMonoReten)

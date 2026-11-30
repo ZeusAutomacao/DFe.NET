@@ -173,6 +173,12 @@ namespace NFe.Danfe.PdfClown.Modelo
                 ValorCofins = i.vCOFINS,
                 OutrasDespesas = i.vOutro,
                 ValorTotalNota = i.vNF,
+                vFCP = i.vFCP,
+                vFCPST = i.vFCPST,
+                qBCMono = i.qBCMono,
+                vICMSMono = i.vICMSMono,
+                qBCMonoReten = i.qBCMonoReten,
+                vICMSMonoReten = i.vICMSMonoReten,
                 vFCPUFDest = i.vFCPUFDest,
                 vICMSUFDest = i.vICMSUFDest,
                 vICMSUFRemet = i.vICMSUFRemet
@@ -187,6 +193,7 @@ namespace NFe.Danfe.PdfClown.Modelo
             var infNfe = nfe.infNFe;
             var ide = infNfe.ide;
             model.TipoEmissao = ide.tpEmis;
+            model.QrCode = nfe.infNFeSupl?.qrCode;
 
             if (ide.mod != 55)
                 throw new NotSupportedException("Somente o mod==55 está implementado.");
@@ -236,7 +243,7 @@ namespace NFe.Danfe.PdfClown.Modelo
                 produto.Cfop = det.prod.CFOP;
                 produto.Unidade = det.prod.uCom;
                 produto.Quantidade = det.prod.qCom;
-                produto.ValorUnitario = det.prod.vUnCom;
+                produto.ValorUnitarioDecimal = det.prod.ValorUnitarioXml;
                 produto.ValorTotal = det.prod.vProd;
                 produto.InformacoesAdicionais = det.infAdProd;
 
@@ -264,9 +271,9 @@ namespace NFe.Danfe.PdfClown.Modelo
 
                         if (icms != null)
                         {
-                            produto.ValorIcms = icms.vICMS;
-                            produto.BaseIcms = icms.vBC;
-                            produto.AliquotaIcms = icms.pICMS;
+                            produto.ValorIcmsInformado = icms.ValorIcmsInformado;
+                            produto.BaseIcmsInformado = icms.BaseIcmsInformado;
+                            produto.AliquotaIcmsInformado = icms.AliquotaIcmsInformado;
                             produto.OCst = icms.orig + icms.CST + icms.CSOSN;
                             produto.PossuiCsosn = !string.IsNullOrEmpty(icms.CSOSN);
                         }
@@ -324,12 +331,12 @@ namespace NFe.Danfe.PdfClown.Modelo
             }
 
             var transp = infNfe.transp;
-            var transportadora = transp.transporta;
+            var transportadora = transp?.transporta;
             var transportadoraModel = model.Transportadora;
 
-            transportadoraModel.ModalidadeFrete = (int)transp.modFrete;
+            transportadoraModel.ModalidadeFrete = transp == null ? 9 : (int)transp.modFrete;
 
-            if (transp.veicTransp != null)
+            if (transp?.veicTransp != null)
             {
                 transportadoraModel.VeiculoUf = transp.veicTransp.UF;
                 transportadoraModel.CodigoAntt = transp.veicTransp.RNTC;
@@ -347,7 +354,7 @@ namespace NFe.Danfe.PdfClown.Modelo
             }
 
 
-            var vol = transp.vol.FirstOrDefault();
+            var vol = transp?.vol?.FirstOrDefault();
 
             if (vol != null)
             {

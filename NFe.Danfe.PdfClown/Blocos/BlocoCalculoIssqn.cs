@@ -10,7 +10,7 @@ namespace NFe.Danfe.PdfClown.Blocos
         {
             var m = viewModel.CalculoIssqn;
 
-            AdicionarLinhaCampos()
+            AdicionarLinhaCampos(tracejada: ViewModel.ExibirTributosRtc)
                 .ComCampo("INSCRIÇÃO MUNICIPAL", m.InscricaoMunicipal, AlinhamentoHorizontal.Centro)
                 .ComCampoNumerico("VALOR TOTAL DOS SERVIÇOS", m.ValorTotalServicos)
                 .ComCampoNumerico("BASE DE CÁLCULO DO ISSQN", m.BaseIssqn)

@@ -80,6 +80,14 @@ namespace NFe.Danfe.PdfClown.Esquemas
     public class NFe
     {
         public InfNFe infNFe { get; set; }
+        public InformacoesSuplementares? infNFeSupl { get; set; }
+    }
+
+    [Serializable]
+    [XmlType(Namespace = Namespaces.NFe)]
+    public class InformacoesSuplementares
+    {
+        public string? qrCode { get; set; }
     }
 
 
@@ -212,7 +220,15 @@ namespace NFe.Danfe.PdfClown.Esquemas
         public int CFOP { get; set; }
         public string uCom { get; set; }
         public double qCom { get; set; }
-        public double vUnCom { get; set; }
+        [XmlIgnore]
+        public double vUnCom
+        {
+            get => (double)ValorUnitarioXml;
+            set => ValorUnitarioXml = (decimal)value;
+        }
+
+        [XmlElement("vUnCom")]
+        public decimal ValorUnitarioXml { get; set; }
         public double vProd { get; set; }
         public string cEANTrib { get; set; }
         public string uTrib { get; set; }
@@ -235,9 +251,24 @@ namespace NFe.Danfe.PdfClown.Esquemas
         public string orig { get; set; }
         public string CST { get; set; }
         public string CSOSN { get; set; }
-        public double vBC { get; set; }
-        public double pICMS { get; set; }
-        public double vICMS { get; set; }
+        public double vBC
+        {
+            get => BaseIcmsInformado.GetValueOrDefault();
+            set => BaseIcmsInformado = value;
+        }
+        internal double? BaseIcmsInformado { get; set; }
+        public double pICMS
+        {
+            get => AliquotaIcmsInformado.GetValueOrDefault();
+            set => AliquotaIcmsInformado = value;
+        }
+        internal double? AliquotaIcmsInformado { get; set; }
+        public double vICMS
+        {
+            get => ValorIcmsInformado.GetValueOrDefault();
+            set => ValorIcmsInformado = value;
+        }
+        internal double? ValorIcmsInformado { get; set; }
     }
 
     public class ImpostoICMS00 : ImpostoICMS { }
@@ -545,6 +576,13 @@ namespace NFe.Danfe.PdfClown.Esquemas
         /// Valor total do ICMS relativo Fundo de Combate à Pobreza(FCP) da UF de destino
         /// </summary>
         public double? vFCPUFDest { get; set; }
+
+        public double? vFCP { get; set; }
+        public double? vFCPST { get; set; }
+        public double? qBCMono { get; set; }
+        public double? vICMSMono { get; set; }
+        public double? qBCMonoReten { get; set; }
+        public double? vICMSMonoReten { get; set; }
 
         /// <summary>
         /// Base de Cálculo do ICMS ST 

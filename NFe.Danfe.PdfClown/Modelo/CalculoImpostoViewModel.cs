@@ -46,6 +46,13 @@
         /// </summary>
         public double? vFCPUFDest { get; set; }
 
+        public double? vFCP { get; set; }
+        public double? vFCPST { get; set; }
+        public double? qBCMono { get; set; }
+        public double? vICMSMono { get; set; }
+        public double? qBCMonoReten { get; set; }
+        public double? vICMSMonoReten { get; set; }
+
         /// <summary>
         /// <para>Base de Cálculo do ICMS ST</para>
         /// <para>Tag vBCST</para>
