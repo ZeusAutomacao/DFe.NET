@@ -45,6 +45,9 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         /// <summary>
         ///     UB88 - Grupo de informações da Tributação Monofásica Retida Anteriormente.
         /// </summary>
+        public gMonoPadraoIBSAdRem gMonoPadrao { get; set; }
+        public gMonoRetenIBSAdRem gMonoReten { get; set; }
         public gMonoRetIBS gMonoRet { get; set; }
+        public gpBioDiferencaIBS gpBioDiferenca { get; set; }
     }
 }
