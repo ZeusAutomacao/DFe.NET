@@ -142,6 +142,12 @@ namespace NFe.Danfe.PdfClown.Modelo
         /// </summary>
         public CalculoImpostoViewModel CalculoImposto { get; set; }
 
+        /// <summary>Indica que o XML contém grupos IBS/CBS ou IS a imprimir no DANFE.</summary>
+        public bool ExibirTributosRtc { get; set; }
+
+        /// <summary>Conteúdo de infNFeSupl/qrCode para impressão no leiaute RTC.</summary>
+        public string? QrCode { get; set; }
+
         /// <summary>
         /// Produtos da Nota Fiscal
         /// </summary>
@@ -226,7 +232,12 @@ namespace NFe.Danfe.PdfClown.Modelo
         /// <summary>
         /// Exibe o Nome Fantasia, caso disponível, ao invés da Razão Social no quadro identificação do emitente.
         /// </summary>
-        public bool PreferirEmitenteNomeFantasia { get; set; } = true;
+        public bool PreferirEmitenteNomeFantasia
+        {
+            get => _preferirEmitenteNomeFantasia ?? !ExibirTributosRtc;
+            set => _preferirEmitenteNomeFantasia = value;
+        }
+        private bool? _preferirEmitenteNomeFantasia;
 
         /// <summary>
         /// Exibe o e-mail do destinatário (tag dest/email) no quadro "Informações Complementares".
