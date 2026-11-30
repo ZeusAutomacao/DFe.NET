@@ -1,4 +1,4 @@
-﻿/********************************************************************************/
+/********************************************************************************/
 /* Projeto: Biblioteca ZeusNFe                                                  */
 /* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
 /* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
@@ -56,6 +56,9 @@ namespace CTe.Classes.Informacoes.Impostos.Tributacao
 
         [XmlElement(Order = 4)]
         public gIBSCBS gIBSCBS { get; set; }
+
+        [XmlElement(Order = 5)]
+        public gTribSN gTribSN { get; set; }
 
         //define se o campo indDoacao deve ser serializado
         public bool ShouldSerializeindDoacao()
