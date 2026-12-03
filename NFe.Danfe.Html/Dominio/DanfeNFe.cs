@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using DFe.Classes.Flags;
 using NFe.Classes.Informacoes.Identificacao.Tipos;
 using NFe.Classes.Informacoes.Transporte;
+using NFe.Classes.Protocolo;
 using NFe.Danfe.Html.CrossCutting;
 
 #endregion
@@ -123,6 +124,12 @@ namespace NFe.Danfe.Html.Dominio
         /// </summary>
         public string QrCode { get; }
 
+        /// <summary>
+        ///     Descrição do Tipo de Regime de Apuração do IBS e da CBS, em maiúsculo (a NT 2026.010 não publica a tag de
+        ///     origem, então vem do chamador)
+        /// </summary>
+        public string TipoRegimeApuracao { get; }
+
         #endregion
 
         #region Construtor
@@ -188,8 +195,30 @@ namespace NFe.Danfe.Html.Dominio
         /// <param name="creditos">Créditos</param>
         /// <param name="issqn">ISSQN</param>
         /// <param name="logo">Logo</param>
-        public DanfeNFe(Classes.NFe nfe, Status status, string protocolo, string creditos, Issqn issqn = null, string logo = "")
-                : this(nfe, status, protocolo, null, creditos, issqn, logo)
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
+        public DanfeNFe(Classes.NFe nfe, Status status, string protocolo, string creditos, Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
+                : this(nfe, status, protocolo, null, creditos, issqn, logo, tipoRegimeApuracao)
+        {
+        }
+
+        /// <summary>
+        ///     Cria o DANFE com o protocolo do XML de retorno da SEFAZ. Imprime "número – dd/MM/yyyy HH:mm:ss" com o
+        ///     nProt e o dhRecbto (horário do XML, sem conversão de fuso)
+        /// </summary>
+        /// <param name="nfe"></param>
+        /// <param name="status">Status</param>
+        /// <param name="protocolo">Protocolo de autorização (protNFe do nfeProc)</param>
+        /// <param name="creditos">Créditos</param>
+        /// <param name="issqn">ISSQN</param>
+        /// <param name="logo">Logo</param>
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
+        public DanfeNFe(Classes.NFe nfe, Status status, protNFe protocolo, string creditos, Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
+                : this(nfe, status, protocolo?.infProt?.nProt,
+                        protocolo?.infProt != null && protocolo.infProt.dhRecbto != default(DateTimeOffset)
+                                ? protocolo.infProt.dhRecbto.DateTime
+                                : (DateTime?) null, creditos, issqn, logo, tipoRegimeApuracao)
         {
         }
 
@@ -205,8 +234,11 @@ namespace NFe.Danfe.Html.Dominio
         /// </param>
         /// <param name="creditos">Créditos</param>
         /// <param name="issqn">ISSQN</param>
+        /// <param name="logo">Logo</param>
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
         public DanfeNFe(Classes.NFe nfe, Status status, string protocolo, DateTime? dataHoraProtocolo, string creditos,
-                Issqn issqn = null, string logo = "")
+                Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
         {
             if (nfe == null) throw new ArgumentNullException(nameof(nfe));
             if(nfe.infNFe.ide.mod!=ModeloDocumento.NFe) throw new InvalidOperationException("Modelo da nota imcompatível com o esperado 55");
@@ -318,9 +350,12 @@ namespace NFe.Danfe.Html.Dominio
 
             #region Protocolo
 
-            ProtocoloUso = dataHoraProtocolo.HasValue && !string.IsNullOrWhiteSpace(protocolo)
-                    ? $"{protocolo} – {dataHoraProtocolo.Value:dd/MM/yyyy HH:mm:ss}"
-                    : protocolo;
+            //Só há protocolo quando a nota foi enviada/autorizada; com a data, ela sai ao lado do número (NT 2026.010)
+            ProtocoloUso = string.IsNullOrWhiteSpace(protocolo)
+                    ? null
+                    : dataHoraProtocolo.HasValue
+                            ? $"{protocolo.Trim()} – {dataHoraProtocolo.Value:dd/MM/yyyy HH:mm:ss}"
+                            : protocolo.Trim();
             #endregion
 
             #region Produtos
@@ -424,6 +459,7 @@ namespace NFe.Danfe.Html.Dominio
 
             Creditos = creditos;
             QrCode = nfe.infNFeSupl?.qrCode;
+            TipoRegimeApuracao = tipoRegimeApuracao?.Trim().ToUpperInvariant();
             ISsqn = issqn;
             Chave = nfe.infNFe?.Id?.Replace("NFe", "");
             DataEmissao = nfe.infNFe.ide.dhEmi.ConverterFusoHorarioBrasil();  

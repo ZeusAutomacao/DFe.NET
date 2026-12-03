@@ -156,16 +156,16 @@ namespace NFe.Danfe.Html
             list.Add("[actual_page]", atualPage);
             list.Add("[total_pages]", totalPages);
             list.Add("[_ds_transaction_nature]", natOper);
-            list.Add("[ds_protocol]", danfeNFe.ProtocoloUso ?? " - ");
+            //Sem protocolo (nota ainda não autorizada) o campo não é preenchido
+            list.Add("[ds_protocol]", danfeNFe.ProtocoloUso ?? string.Empty);
             list.Add("[nl_company_ie]", danfeNFe.Emitente.Ie);
             list.Add("[nl_company_ie_st]", danfeNFe.IeSt ?? string.Empty);
             list.Add("[nl_company_cnpj_cpf]", CrossCutting.Utils.FormatarCnpjCpf(danfeNFe.Emitente.CnpjCpf));
             list.Add("[ds_company_crt]", danfeNFe.Emitente.CrtDescricao);
-            //Tipo de Regime de Apuração do IBS e da CBS: campo reservado pela NT 2026.010, não há tag/ID publicada.
-            //Não imprimir conteúdo enquanto não houver definição da origem da informação.
-            var apuracaoIbsCbs = string.Empty;
-            list.Add("[ds_company_apuracao_ibs_cbs]", apuracaoIbsCbs);
-            //O quadro é sempre exibido (só o rótulo, enquanto não houver origem para o valor)
+            //Tipo de Regime de Apuração do IBS e da CBS: a NT 2026.010 não publica tag/ID, então o valor vem do chamador.
+            //Sem valor informado, imprime só o rótulo.
+            list.Add("[ds_company_apuracao_ibs_cbs]", danfeNFe.TipoRegimeApuracao ?? string.Empty);
+            //O quadro é sempre exibido
             nfeHtml = RemoverBloco(nfeHtml, "apuracao", false);
             return LerTemplateEsubstituirTags(nfeHtml, list);
         }
