@@ -267,16 +267,13 @@ namespace NFe.Danfe.Html.CrossCutting
         }
 
         /// <summary>
-        ///     Formatar numero para exibição da DANFE
+        ///     Formatar quantidade para exibição da DANFE (2 casas, com o zero inteiro: 0,00)
         /// </summary>
         /// <param name="value"></param>
         /// <returns></returns>
         public static string FormatarNumeroQuantidadeDanfe(this decimal value)
         {
-            var str = FormatarNumero(value);
-            str = str.Replace(".", ",");
-            double.TryParse(str, out var result);
-            return result.ToString("#.000").Trim();
+            return FormatarNumeroDanfe(value);
         }
 
     }
