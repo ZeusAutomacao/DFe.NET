@@ -59,6 +59,7 @@
     <Compile Include="NFe\DanfeFrEvento.cs" />
     <Compile Include="NFe\DanfeFrNfe.cs" />
     <Compile Include="NFe\DanfeFrNfeSimplificadoTipo2.cs" />
+    <Compile Include="NFe\RelatorioDanfeSimplificadoTipo2.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Properties\Resources.Designer.cs">
       <AutoGen>True</AutoGen>
@@ -86,6 +87,10 @@
       <Project>{9984EC15-18E1-4A87-B4DB-18AC913DC4E8}</Project>
       <Name>DFe.Classes</Name>
     </ProjectReference>
+    <ProjectReference Include="..\DFe.Utils\DFe.Utils.csproj">
+      <Project>{B4E1A7A6-5D66-4326-8A8D-39338E6FC84C}</Project>
+      <Name>DFe.Utils</Name>
+    </ProjectReference>
     <ProjectReference Include="..\NFe.Classes\NFe.Classes.csproj">
       <Project>{29ca1da2-440d-484b-951a-cf1b2eb27984}</Project>
       <Name>NFe.Classes</Name>
@@ -93,10 +98,6 @@
     <ProjectReference Include="..\NFe.Danfe.Base\NFe.Danfe.Base.csproj">
       <Project>{80c6093c-47d5-41a1-9fa0-e218e82fa666}</Project>
       <Name>NFe.Danfe.Base</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\NFe.Danfe.Nativo\NFe.Danfe.Nativo.csproj">
-      <Project>{BA27D218-484B-4F08-BAB9-38C02181BDED}</Project>
-      <Name>NFe.Danfe.Nativo</Name>
     </ProjectReference>
     <ProjectReference Include="..\NFe.Utils\NFe.Utils.csproj">
       <Project>{e35e7c4a-5690-4979-8b43-002975b48eaa}</Project>
