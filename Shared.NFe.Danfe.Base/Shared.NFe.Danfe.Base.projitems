@@ -16,6 +16,7 @@
     <Compile Include="$(MSBuildThisFileDirectory)IDanfeBasico.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)NFCe\ConfiguracaoDanfeNfce.cs" />
     <Compile Include="$(MSBuildThisFileDirectory)NFe\ConfiguracaoDanfeNfe.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)NFe\ConfiguracaoDanfeNfeSimplificadoTipo2.cs" />
   </ItemGroup>
   <ItemGroup>
     <Resource Include="$(MSBuildThisFileDirectory)Fontes\LeiaMe.txt" />

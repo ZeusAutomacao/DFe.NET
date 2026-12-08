@@ -52,6 +52,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="NFCe\DanfeNativoNfce.cs" />
+    <Compile Include="NFe\DanfeNativoNfeSimplificadoTipo2.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

@@ -64,4 +64,14 @@ namespace NFe.Danfe.Base
         Abaixo = 0,
         Lateral = 1
     }
+
+    /// <summary>
+    /// Layout do QR Code no DANFE Simplificado Tipo 2 (NT 2026.003):
+    /// Centralizado - QR Code abaixo, centralizado; Lateral - QR Code à esquerda das divisões VI/VII
+    /// </summary>
+    public enum DanfeSimplificadoTipo2LayoutQrCode
+    {
+        Centralizado = 0,
+        Lateral = 1
+    }
 }

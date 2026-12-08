@@ -33,6 +33,7 @@
 using System.Drawing;
 using ZXing;
 using ZXing.Common;
+using ZXing.QrCode.Internal;
 
 namespace GraphicsPrinter
 {
@@ -40,12 +41,27 @@ namespace GraphicsPrinter
     {
         public static Image Gerar(string qrCode)
         {
-            BarcodeWriter bw = new BarcodeWriter();
-            EncodingOptions encOptions = new EncodingOptions { Width = 130, Height = 130, Margin = 0 };
+            return Gerar(qrCode, 130);
+        }
+
+        /// <summary>
+        /// Gera QR Code com tamanho e correção de erro configuráveis.
+        /// NT 2026.003: dimensão mínima 25mm x 25mm; nível de correção M; UTF-8.
+        /// </summary>
+        public static Image Gerar(string qrCode, int tamanhoPixels, ErrorCorrectionLevel nivelCorrecao = null)
+        {
+            var bw = new BarcodeWriter();
+            var encOptions = new EncodingOptions
+            {
+                Width = tamanhoPixels,
+                Height = tamanhoPixels,
+                Margin = 1
+            };
+            encOptions.Hints[EncodeHintType.ERROR_CORRECTION] = nivelCorrecao ?? ErrorCorrectionLevel.M;
+            encOptions.Hints[EncodeHintType.CHARACTER_SET] = "UTF-8";
             bw.Options = encOptions;
             bw.Format = BarcodeFormat.QR_CODE;
-            Bitmap imageQrCode = new Bitmap(bw.Write(qrCode));
-            return imageQrCode;
-        } 
+            return new Bitmap(bw.Write(qrCode));
+        }
     }
 }

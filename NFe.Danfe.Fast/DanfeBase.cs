@@ -79,7 +79,7 @@ namespace NFe.Danfe.Fast
         /// </summary>
         /// <param name="arquivo">Caminho/arquivo onde deve ser salvo o PDF do DANFE</param>
         /// <param name="progress">Padrão True. Mostra a barra de progresso de geração do PDF. </param>
-        public void ExportarPdf(string arquivo, bool progress = true) {
+        public virtual void ExportarPdf(string arquivo, bool progress = true) {
             FastReport.Utils.Config.ReportSettings.ShowProgress = progress;
             Relatorio.Prepare();
             var varPDFExport = new PDFExport() { ShowProgress = progress };
@@ -90,7 +90,7 @@ namespace NFe.Danfe.Fast
         /// Converte o DANFE para PDF e copia para o stream
         /// </summary>
         /// <param name="outputStream">Variável do tipo Stream para output</param>
-        public void ExportarPdf(Stream outputStream, bool progress = true)
+        public virtual void ExportarPdf(Stream outputStream, bool progress = true)
         {
             Relatorio.Prepare();
             var varPDFExport = new PDFExport() { ShowProgress = progress };

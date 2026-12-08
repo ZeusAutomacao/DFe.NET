@@ -120,7 +120,7 @@ SCAN 900-999</xs:documentation>
 									<xs:element name="tpImp">
 										<xs:annotation>
 											<xs:documentation>Formato de impressão do DANFE (0-sem DANFE;1-DANFe Retrato; 2-DANFe Paisagem;3-DANFe Simplificado;
-											4-DANFe NFC-e;5-DANFe NFC-e em mensagem eletrônica)</xs:documentation>
+											4-DANFe NFC-e;5-DANFe NFC-e em mensagem eletrônica;6-DANFE Simplificado Tipo 2)</xs:documentation>
 										</xs:annotation>
 										<xs:simpleType>
 											<xs:restriction base="xs:string">
@@ -131,6 +131,7 @@ SCAN 900-999</xs:documentation>
 												<xs:enumeration value="3"/>
 												<xs:enumeration value="4"/>
 												<xs:enumeration value="5"/>
+												<xs:enumeration value="6"/>
 											</xs:restriction>
 										</xs:simpleType>
 									</xs:element>

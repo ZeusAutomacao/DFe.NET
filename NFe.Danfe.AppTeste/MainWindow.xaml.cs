@@ -34,10 +34,12 @@ using DFe.Classes.Flags;
 using DFe.Utils;
 using NFe.Classes;
 using NFe.Classes.Servicos.Consulta;
+using Microsoft.Win32;
 using NFe.Danfe.Base;
 using NFe.Danfe.Base.NFe;
 using NFe.Danfe.Fast.NFCe;
 using NFe.Danfe.Fast.NFe;
+using NFe.Danfe.Nativo.NFe;
 using NFe.Utils.NFe;
 using System;
 using System.Drawing;
@@ -280,6 +282,70 @@ namespace NFe.Danfe.AppTeste
 
                 #endregion
 
+            }
+            catch (Exception ex)
+            {
+                if (!string.IsNullOrEmpty(ex.Message))
+                    Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+        }
+
+        private void BtnNfeSimplificadoTipo2_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                var arquivoXml = Funcoes.BuscarArquivoXml();
+                if (string.IsNullOrEmpty(arquivoXml))
+                    return;
+
+                nfeProc proc;
+                try
+                {
+                    proc = new nfeProc().CarregarDeArquivoXml(arquivoXml);
+                }
+                catch
+                {
+                    proc = new nfeProc
+                    {
+                        NFe = new Classes.NFe().CarregarDeArquivoXml(arquivoXml),
+                        protNFe = new Classes.Protocolo.protNFe()
+                    };
+                }
+
+                if (proc.NFe.infNFe.ide.mod != ModeloDocumento.NFe)
+                    throw new Exception("O XML informado não é um NFe (modelo 55)!");
+
+                var layoutQrCode = _configuracoes.ConfiguracaoDanfeNfce.NfceLayoutQrCode == NfceLayoutQrCode.Lateral
+                    ? DanfeSimplificadoTipo2LayoutQrCode.Lateral
+                    : DanfeSimplificadoTipo2LayoutQrCode.Centralizado;
+
+                var configuracao = new ConfiguracaoDanfeNfeSimplificadoTipo2(
+                    logomarca: _configuracoes.ConfiguracaoDanfeNfce.Logomarca,
+                    documentoCancelado: ChbCancelado.IsChecked ?? false,
+                    layoutQrCode: layoutQrCode)
+                {
+                    ExibirTotalTributos = _configuracoes.ConfiguracaoDanfeNfe.ExibirTotalTributos,
+                    ImprimeFoneEmitente = _configuracoes.ConfiguracaoDanfeNfce.ImprimeFoneEmitente
+                };
+
+                var danfe = new DanfeNativoNfeSimplificadoTipo2(proc.ObterXmlString(), configuracao);
+
+                var fileDialog = new SaveFileDialog
+                {
+                    Filter = "Imagem JPEG|*.jpeg;*.jpg|Imagem PNG|*.png",
+                    DefaultExt = ".jpeg",
+                    FileName = "DANFE_Simplificado_Tipo2"
+                };
+
+                if (fileDialog.ShowDialog() != true || string.IsNullOrEmpty(fileDialog.FileName))
+                    return;
+
+                if (fileDialog.FileName.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                    danfe.GerarPNG(fileDialog.FileName);
+                else
+                    danfe.GerarJPEG(fileDialog.FileName.Replace(".jpeg", "").Replace(".jpg", "") + ".jpeg");
+
+                Funcoes.Mensagem("DANFE Simplificado Tipo 2 gerado com sucesso.", "Sucesso", MessageBoxButton.OK);
             }
             catch (Exception ex)
             {

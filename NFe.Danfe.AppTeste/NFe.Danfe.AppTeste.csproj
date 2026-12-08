@@ -115,6 +115,10 @@
       <Project>{b7f6a2ff-fd0e-4b44-82b3-371605cd0510}</Project>
       <Name>NFe.Danfe.Fast</Name>
     </ProjectReference>
+    <ProjectReference Include="..\NFe.Danfe.Nativo\NFe.Danfe.Nativo.csproj">
+      <Project>{BA27D218-484B-4F08-BAB9-38C02181BDED}</Project>
+      <Name>NFe.Danfe.Nativo</Name>
+    </ProjectReference>
     <ProjectReference Include="..\NFe.Utils\NFe.Utils.csproj">
       <Project>{e35e7c4a-5690-4979-8b43-002975b48eaa}</Project>
       <Name>NFe.Utils</Name>
