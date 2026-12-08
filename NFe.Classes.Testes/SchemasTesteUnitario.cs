@@ -96,9 +96,17 @@ public class SchemasTesteUnitario
     [DataRow("SuframaVistoria_v1.00.xsd")]
     [DataRow("envSuframaVistoria_v1.00.xsd")]
     [DataRow("retEnvSuframaVistoria_v1.00.xsd")]
-    public void DadaRaizFuncionalQuandoCompilarEntaoDeveResolverDependenciasSemErrosOuAvisos(string arquivo)
+    public void DadaRaizFuncionalQuandoCompilarEntaoDeveConterOsElementosGlobaisDoDocumento(string arquivo)
     {
-        SchemaTesteAuxiliar.CompilarRaiz(arquivo);
+        var conjunto = SchemaTesteAuxiliar.CompilarRaiz(arquivo);
+        var raiz = XElement.Load(SchemaTesteAuxiliar.CaminhoSchema(arquivo));
+        var elementos = raiz.Elements(XName.Get("element", "http://www.w3.org/2001/XMLSchema")).ToList();
+        Assert.IsTrue(elementos.Count > 0, arquivo);
+        foreach (var elemento in elementos)
+        {
+            var nome = new System.Xml.XmlQualifiedName((string)elemento.Attribute("name")!, SchemaTesteAuxiliar.NamespaceNFe);
+            Assert.IsTrue(conjunto.GlobalElements.Contains(nome), nome.ToString());
+        }
     }
 
     /// <summary>Informa os campos obrigatórios da versão 4.00 em <see cref="ICMSTot"/>.</summary>

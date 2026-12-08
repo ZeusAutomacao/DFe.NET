@@ -31,6 +31,8 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System;
+
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs
 {
     /// <summary>
@@ -40,6 +42,10 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
     {
         private decimal _vTotIbsMonoItem;
         private decimal _vTotCbsMonoItem;
+        private gIBSMonoAdRem _ibsAdRem;
+        private gIBSMonoAdValorem _ibsAdValorem;
+        private gCBSMonoAdRem _cbsAdRem;
+        private gCBSMonoAdValorem _cbsAdValorem;
         
         /// <summary>
         ///     UB84a - Grupo de informações da Tributação Monofásica Padrão
@@ -68,9 +74,18 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         ///     Grupo do leiaute da NT 2025.002, a partir da versão 1.50.
         ///     O grupo legado <see cref="gMonoRet"/> permanece disponível para documentos anteriores.
         /// </remarks>
-        public gIBSMonoAdRem gIBSMonoAdRem { get; set; }
+        public gIBSMonoAdRem gIBSMonoAdRem
+        {
+            get => _ibsAdRem;
+            set => _ibsAdRem = ValidarEscolha(value, _ibsAdValorem, "IBS");
+        }
 
-        public gIBSMonoAdValorem gIBSMonoAdValorem { get; set; }
+        /// <summary>Grupo de tributação monofásica ad valorem do IBS.</summary>
+        public gIBSMonoAdValorem gIBSMonoAdValorem
+        {
+            get => _ibsAdValorem;
+            set => _ibsAdValorem = ValidarEscolha(value, _ibsAdRem, "IBS");
+        }
 
         /// <summary>
         ///     UB95a - Grupo de informações da Tributação Monofásica Ad Rem da CBS.
@@ -79,10 +94,27 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         ///     Grupo do leiaute da NT 2025.002, a partir da versão 1.50.
         ///     O grupo legado <see cref="gMonoRet"/> permanece disponível para documentos anteriores.
         /// </remarks>
-        public gCBSMonoAdRem gCBSMonoAdRem { get; set; }
+        public gCBSMonoAdRem gCBSMonoAdRem
+        {
+            get => _cbsAdRem;
+            set => _cbsAdRem = ValidarEscolha(value, _cbsAdValorem, "CBS");
+        }
 
-        public gCBSMonoAdValorem gCBSMonoAdValorem { get; set; }
+        /// <summary>Grupo de tributação monofásica ad valorem da CBS.</summary>
+        public gCBSMonoAdValorem gCBSMonoAdValorem
+        {
+            get => _cbsAdValorem;
+            set => _cbsAdValorem = ValidarEscolha(value, _cbsAdRem, "CBS");
+        }
         
+        // TMonofasia permite uma modalidade por tributo. Preserva o grupo já informado em caso de conflito.
+        private static T ValidarEscolha<T>(T valor, object outraModalidade, string tributo) where T : class
+        {
+            if (valor != null && outraModalidade != null)
+                throw new InvalidOperationException($"Informe apenas uma modalidade monofásica para {tributo}: ad rem ou ad valorem.");
+            return valor;
+        }
+
         /// <summary>
         ///     UB104 - Total de IBS Monofásico
         /// </summary>

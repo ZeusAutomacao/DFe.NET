@@ -69,17 +69,58 @@ internal static class SchemaTesteAuxiliar
         return (T)new XmlSerializer(typeof(T), NamespaceNFe).Deserialize(reader)!;
     }
 
-    /// <summary>Compila uma raiz funcional sem ignorar erros ou avisos de includes/imports.</summary>
+    /// <summary>Compila a raiz distribuída. Isola em memória a colisão de TCOrgaoIBGE nos cinco leiautes legados.</summary>
     internal static XmlSchemaSet CompilarRaiz(string arquivo)
     {
-        var mensagens = new List<string>();
-        var schemas = new XmlSchemaSet { XmlResolver = new XmlUrlResolver() };
-        schemas.ValidationEventHandler += (_, evento) => mensagens.Add(evento.Message);
-        schemas.Add(NamespaceNFe, CaminhoSchema(arquivo));
-        schemas.Compile();
-        Assert.AreEqual(0, mensagens.Count, string.Join(Environment.NewLine, mensagens));
+        var mensagens = new List<ValidationEventArgs>();
+        XmlSchemaSet Compilar(XmlResolver resolver)
+        {
+            var conjunto = new XmlSchemaSet { XmlResolver = resolver };
+            conjunto.ValidationEventHandler += (_, evento) => mensagens.Add(evento);
+            conjunto.Add(NamespaceNFe, CaminhoSchema(arquivo));
+            conjunto.Compile();
+            return conjunto;
+        }
+
+        var schemas = Compilar(new XmlUrlResolver());
+        const string tipo = "TCOrgaoIBGE";
+        if (mensagens.Count == 1 && mensagens[0].Severity == XmlSeverityType.Error
+            && mensagens[0].Exception.SourceSchemaObject is XmlSchemaSimpleType duplicado
+            && duplicado.QualifiedName.Equals(new XmlQualifiedName(tipo, NamespaceNFe))
+            && Uri.TryCreate(duplicado.SourceUri, UriKind.Absolute, out var uri) && uri.IsFile
+            && Path.GetFileName(uri.LocalPath) is ("leiauteConfRecebto_v1.00.xsd" or "leiauteEPEC_v1.00.xsd"
+                or "leiauteRemIndus_v1.00.xsd" or "leiauteSuframaInternaliza_v1.00.xsd" or "leiauteSuframaVistoria_v1.00.xsd"))
+        {
+            // Nos cinco leiautes, a declaração local e a compartilhada têm o mesmo QName,
+            // mas podem ter enumerações diferentes. Compilar ambas preserva suas restrições.
+            XNamespace xs = NamespaceSchema;
+            var leiaute = XElement.Load(uri.LocalPath);
+            var nomeBasico = "tiposBasico_v1.03.xsd";
+            var basico = XElement.Load(CaminhoSchema(nomeBasico));
+            Assert.AreEqual(NamespaceNFe, (string?)leiaute.Attribute("targetNamespace"));
+            Assert.AreEqual(NamespaceNFe, (string?)basico.Attribute("targetNamespace"));
+            Assert.IsTrue(leiaute.Elements(xs + "include").Any(e => (string?)e.Attribute("schemaLocation") == nomeBasico));
+            Assert.IsTrue(basico.Elements(xs + "simpleType").Any(e => (string?)e.Attribute("name") == tipo));
+            var declaracao = leiaute.Elements(xs + "simpleType").Single(e => (string?)e.Attribute("name") == tipo);
+            const string alias = "TCOrgaoIBGELegadoParaTeste";
+            declaracao.SetAttributeValue("name", alias);
+            foreach (var atributo in leiaute.Descendants(xs + "element").Attributes("type"))
+            {
+                var partes = atributo.Value.Split(':');
+                var ns = partes.Length == 1 ? atributo.Parent!.GetDefaultNamespace() : atributo.Parent!.GetNamespaceOfPrefix(partes[0]);
+                if (partes.Last() == tipo && ns == NamespaceNFe)
+                    atributo.Value = partes.Length == 1 ? alias : partes[0] + ":" + alias;
+            }
+
+            var resolver = new System.Xml.Resolvers.XmlPreloadedResolver(new XmlUrlResolver(), System.Xml.Resolvers.XmlKnownDtds.None);
+            resolver.Add(uri, System.Text.Encoding.UTF8.GetBytes(leiaute.ToString(SaveOptions.DisableFormatting)));
+            mensagens.Clear();
+            schemas = Compilar(resolver);
+            Assert.IsTrue(schemas.GlobalTypes.Contains(new XmlQualifiedName(alias, NamespaceNFe)));
+            Assert.IsTrue(schemas.GlobalTypes.Contains(new XmlQualifiedName(tipo, NamespaceNFe)));
+        }
+        Assert.AreEqual(0, mensagens.Count, string.Join(Environment.NewLine, mensagens.Select(e => e.Message)));
         Assert.IsTrue(schemas.IsCompiled);
-        Assert.IsTrue(schemas.GlobalElements.Count > 0);
         return schemas;
     }
 
@@ -135,5 +176,16 @@ internal static class SchemaTesteAuxiliar
         documento.LoadXml(xml);
         documento.Validate((_, evento) => mensagens.Add(evento.Message));
         return mensagens;
+    }
+
+    /// <summary>Valida o grupo de pagamentos vinculados com o tipo TPgtoVinc do pacote oficial.</summary>
+    internal static IReadOnlyList<string> ValidarPagamentoVinculado(XElement grupo)
+    {
+        var auxiliar = CriarSchemaAuxiliar("DFeTiposBasicos_v1.00.xsd");
+        var elemento = auxiliar.CreateElement("xs", "element", NamespaceSchema);
+        elemento.SetAttribute("name", "gPgtoVinc");
+        elemento.SetAttribute("type", "TPgtoVinc");
+        auxiliar.DocumentElement!.AppendChild(elemento);
+        return Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
     }
 }

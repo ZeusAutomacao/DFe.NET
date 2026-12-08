@@ -49,6 +49,33 @@ namespace NFe.Classes.Testes;
 [TestClass]
 public class MonofasiaTesteUnitario
 {
+    /// <summary>Verifica a exclusividade das modalidades de cada tributo e a troca explícita da escolha.</summary>
+    [TestMethod]
+    public void EscolhasDeIbsECbsPreservamOGrupoEmCasoDeConflito()
+    {
+        var mono = new gIBSCBSMono
+        {
+            gIBSMonoAdRem = new gIBSMonoAdRem(),
+            gCBSMonoAdValorem = new gCBSMonoAdValorem()
+        };
+
+        Assert.ThrowsException<InvalidOperationException>(() => mono.gIBSMonoAdValorem = new gIBSMonoAdValorem());
+        Assert.ThrowsException<InvalidOperationException>(() => mono.gCBSMonoAdRem = new gCBSMonoAdRem());
+        Assert.IsNotNull(mono.gIBSMonoAdRem);
+        Assert.IsNotNull(mono.gCBSMonoAdValorem);
+
+        mono.gIBSMonoAdRem = null;
+        mono.gCBSMonoAdValorem = null;
+        mono.gIBSMonoAdValorem = new gIBSMonoAdValorem();
+        mono.gCBSMonoAdRem = new gCBSMonoAdRem();
+        Assert.ThrowsException<InvalidOperationException>(() => mono.gIBSMonoAdRem = new gIBSMonoAdRem());
+        Assert.ThrowsException<InvalidOperationException>(() => mono.gCBSMonoAdValorem = new gCBSMonoAdValorem());
+        var xml = XElement.Parse(SchemaTesteAuxiliar.Serializar(mono));
+        Assert.IsNull(xml.Element(NamespaceNFe + "gIBSMonoAdRem"));
+        Assert.IsNull(xml.Element(NamespaceNFe + "gCBSMonoAdValorem"));
+        Assert.AreEqual(0, SchemaTesteAuxiliar.ValidarMonofasia(xml).Count);
+    }
+
     /// <summary>Namespace usado para conferir a estrutura de <see cref="gIBSCBSMono"/>.</summary>
     private static readonly XNamespace NamespaceNFe = SchemaTesteAuxiliar.NamespaceNFe;
 
