@@ -51,8 +51,14 @@ namespace NFe.Danfe.PdfClown.Blocos
             AdicionarLinhaCampos()
                 .ComCampo("Inscrição Estadual", ViewModel.Emitente.Ie, AlinhamentoHorizontal.Centro)
                 .ComCampo("Inscrição Estadual do Subst. Tributário", ViewModel.Emitente.IeSt, AlinhamentoHorizontal.Centro)
-                .ComCampo("Cnpj", Formatador.FormatarCnpj(ViewModel.Emitente.CnpjCpf), AlinhamentoHorizontal.Centro)
+                .ComCampo("CNPJ / CPF", Formatador.FormatarCpfCnpj(ViewModel.Emitente.CnpjCpf), AlinhamentoHorizontal.Centro)
                 .ComLargurasIguais();
+
+            if (ViewModel.ExibirTributosRtc)
+                AdicionarLinhaCampos()
+                    .ComCampo("Código do Regime Tributário", ViewModel.Emitente.DescricaoCRT)
+                    .ComCampo("Tipo de Regime de Apuração do IBS e da CBS", "", tracejado: true)
+                    .ComLargurasIguais();
 
         }
 

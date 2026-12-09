@@ -10,7 +10,7 @@ namespace NFe.Danfe.PdfClown.Blocos
         {
             var m = viewModel.CalculoIssqn;
 
-            AdicionarLinhaCampos()
+            AdicionarLinhaCampos(tracejada: ViewModel.ExibirTributosRtc)
                 .ComCampo("INSCRIÇÃO MUNICIPAL", m.InscricaoMunicipal, AlinhamentoHorizontal.Centro)
                 .ComCampoNumerico("VALOR TOTAL DOS SERVIÇOS", m.ValorTotalServicos)
                 .ComCampoNumerico("BASE DE CÁLCULO DO ISSQN", m.BaseIssqn)
@@ -18,7 +18,7 @@ namespace NFe.Danfe.PdfClown.Blocos
                 .ComLargurasIguais();
         }
 
-        public override PosicaoBloco Posicao => PosicaoBloco.Base;
+        public override PosicaoBloco Posicao => ViewModel.ExibirTributosRtc ? PosicaoBloco.Topo : PosicaoBloco.Base;
         public override string Cabecalho => "CÁLCULO DO ISSQN";
     }
 }
