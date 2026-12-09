@@ -1,4 +1,4 @@
-﻿/********************************************************************************/
+/********************************************************************************/
 /* Projeto: Biblioteca ZeusNFe                                                  */
 /* Biblioteca C# para emissão de Nota Fiscal Eletrônica - NFe e Nota Fiscal de  */
 /* Consumidor Eletrônica - NFC-e (http://www.nfe.fazenda.gov.br)                */
@@ -46,14 +46,23 @@ namespace CTe.Classes.Informacoes.Valores
             set { _vTPrest = value.Arredondar(2); }
         }
 
-        [XmlElement("vRec", Order = 1)]
+        private decimal? _vTPrestLiq;
+        [XmlElement("vTPrestLiq", Order = 1)]
+        public decimal? vTPrestLiq
+        {
+            get => _vTPrestLiq.Arredondar(2);
+            set => _vTPrestLiq = value;
+        }
+        public bool ShouldSerializevTPrestLiq() => _vTPrestLiq.HasValue;
+
+        [XmlElement("vRec", Order = 2)]
         public decimal vRec
         {
             get { return _vRec.Arredondar(2); }
             set { _vRec = value.Arredondar(2); }
         }
 
-        [XmlElement("Comp", Order = 2)]
+        [XmlElement("Comp", Order = 3)]
         public List<Comp> Comp { get; set; }
 
         private decimal _vTPrest;
