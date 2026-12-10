@@ -54,7 +54,7 @@ public class NotaTecnica2025002CompraGovTestes
         var compras = new gCompraGov
         {
             tpEnteGov = TpEnteGov.Uniao,
-            tpOperGov = TpOperGov.FornecimentoPagamentoRealizado,
+            tpOperGov = TpOperGov.FornecimentoComPagamentoJaRealizado,
             refDFeAnt = new List<string> { new('1', 44), new('2', 44) }
         };
 
@@ -71,7 +71,7 @@ public class NotaTecnica2025002CompraGovTestes
     [TestMethod]
     public void DadaOperacaoGovernamentalQuatroQuandoSerializarEntaoDeveOmitirReferencias()
     {
-        var xml = Serializar(new gCompraGov { tpOperGov = TpOperGov.RecebimentoFornecimentoPosterior }, "gCompraGov");
+        var xml = Serializar(new gCompraGov { tpOperGov = TpOperGov.RecebimentoComFornecimentoPosterior }, "gCompraGov");
 
         Assert.AreEqual("4", xml.Element(XName.Get("tpOperGov", NamespaceNFe))?.Value);
         Assert.IsFalse(xml.Elements(XName.Get("refDFeAnt", NamespaceNFe)).Any());
