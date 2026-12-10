@@ -635,6 +635,8 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
     ///     <para>2 - Estado</para>
     ///     <para>3 - Distrito Federal</para>
     ///     <para>4 - Município</para>
+    ///     <para>5 - Consórcio Público</para>
+    ///     <para>6 - Comitê Gestor do IBS</para>
     /// </summary>
     public enum TpEnteGov
     {
@@ -652,7 +654,15 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
         
         [Description("Município")]
         [XmlEnum("4")]
-        Municipio
+        Municipio,
+        
+        [Description("Consórcio Público")]
+        [XmlEnum("5")]
+        ConsorcioPublico,
+        
+        [Description("Comitê Gestor do IBS")]
+        [XmlEnum("6")]
+        ComiteGestorIbs
     }
     
     /// <summary>
@@ -666,18 +676,18 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
     {
         [Description("Fornecimento com pagamento posterior")]
         [XmlEnum("1")]
-        Fornecimento,
+        FornecimentoComPagamentoPosterior,
         
         [Description("Recebimento do pagamento com fornecimento já realizado")]
         [XmlEnum("2")]
-        RecebimentoPagamento,
-
+        RecebimentoComFornecimentoJaRealizado,
+        
         [Description("Fornecimento com pagamento já realizado")]
         [XmlEnum("3")]
-        FornecimentoPagamentoRealizado,
-
+        FornecimentoComPagamentoJaRealizado,
+        
         [Description("Recebimento do pagamento com fornecimento posterior")]
         [XmlEnum("4")]
-        RecebimentoFornecimentoPosterior
+        RecebimentoComFornecimentoPosterior
     }
 }

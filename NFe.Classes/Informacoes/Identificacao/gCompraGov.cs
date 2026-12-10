@@ -61,7 +61,9 @@ namespace NFe.Classes.Informacoes.Identificacao
         public TpOperGov tpOperGov { get; set; }
 
         /// <summary>
-        ///     BB05 - Chaves de acesso dos documentos fiscais anteriores. Informar para os tipos de operação 2 e 3.
+        ///     BB05 - Chave de acesso do documento fiscal anterior (44 posições, 0 a 99 ocorrências)
+        ///     <para>Informar para tpOperGov 2 e 3; vedado para 1 e 4. No tipo 2 só uma chave; no tipo 3 pode haver várias.</para>
+        ///     <para>A chave deve ser de emitente com o mesmo CNPJ base.</para>
         /// </summary>
         [XmlElement("refDFeAnt")]
         public List<string> refDFeAnt { get; set; }
