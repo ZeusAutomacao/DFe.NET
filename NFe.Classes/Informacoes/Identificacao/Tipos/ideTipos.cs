@@ -590,7 +590,11 @@ namespace NFe.Classes.Informacoes.Identificacao.Tipos
         /// </summary>
         [Description("Desenquadramento do SN")]
         [XmlEnum("08")]
-        DesenquadramentoSn
+        DesenquadramentoSn,
+
+        [Description("Retorno por recusa parcial na entrega (emitida pelo destinatário)")]
+        [XmlEnum("09")]
+        RetornoRecusaParcial
     }
 
     /// <summary>
