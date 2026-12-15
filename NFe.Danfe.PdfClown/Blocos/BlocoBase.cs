@@ -42,11 +42,13 @@ namespace NFe.Danfe.PdfClown.Blocos
             }
         }
 
-        public LinhaCampos AdicionarLinhaCampos()
+        public LinhaCampos AdicionarLinhaCampos(bool tracejada = false)
         {
             var l = new LinhaCampos(Estilo, Width);
             l.Width = Width;
-            l.Height = Constantes.CampoAltura;
+            l.BordaTracejada = tracejada;
+            l.Height = ViewModel.ExibirTributosRtc && ViewModel.Orientacao == Orientacao.Paisagem
+                ? 5.8F : Constantes.CampoAltura;
             MainVerticalStack.Add(l);
             return l;
         }

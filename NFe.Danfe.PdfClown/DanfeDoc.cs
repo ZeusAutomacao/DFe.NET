@@ -46,7 +46,8 @@ namespace NFe.Danfe.PdfClown
             _FonteNegrito = new StandardType1Font(PdfDocument, _FonteFamilia, true, false);
             _FonteItalico = new StandardType1Font(PdfDocument, _FonteFamilia, false, true);
 
-            EstiloPadrao = CriarEstilo();
+            EstiloPadrao = ViewModel.ExibirTributosRtc && ViewModel.Orientacao == Orientacao.Paisagem
+                ? CriarEstilo(6F, 8F) : CriarEstilo();
 
             Paginas = new List<DanfePagina>();
             Canhoto = CriarBloco<BlocoCanhoto>();
@@ -62,11 +63,18 @@ namespace NFe.Danfe.PdfClown
             if (ViewModel.Duplicatas.Count > 0)
                 AdicionarBloco<BlocoDuplicataFatura>();
 
-            AdicionarBloco<BlocoCalculoImposto>(ViewModel.Orientacao == Orientacao.Paisagem ? EstiloPadrao : CriarEstilo(4.75F));
-            AdicionarBloco<BlocoTransportador>();
+            if (ViewModel.ExibirTributosRtc)
+                AdicionarBloco<BlocoTotalProdutosNota>(CriarEstilo(6F, 8F));
+            AdicionarBloco<BlocoCalculoImposto>(ViewModel.ExibirTributosRtc ? CriarEstilo(6F, 8F) : ViewModel.Orientacao == Orientacao.Paisagem ? EstiloPadrao : CriarEstilo(4.75F));
+            if (ViewModel.ExibirTributosRtc)
+                AdicionarBloco<BlocoTotalIbsCbsIs>(CriarEstilo(6F, 8F));
+            if (ViewModel.ExibirTributosRtc && ViewModel.CalculoIssqn.Mostrar)
+                AdicionarBloco<BlocoCalculoIssqn>();
+            if (!ViewModel.ExibirTributosRtc || ViewModel.Transportadora?.PossuiDados == true)
+                AdicionarBloco<BlocoTransportador>();
             AdicionarBloco<BlocoDadosAdicionais>(CriarEstilo(tFonteCampoConteudo: 8));
 
-            if (ViewModel.CalculoIssqn.Mostrar)
+            if (ViewModel.CalculoIssqn.Mostrar && !ViewModel.ExibirTributosRtc)
                 AdicionarBloco<BlocoCalculoIssqn>();
 
             AdicionarMetadata();

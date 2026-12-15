@@ -1,6 +1,7 @@
 ﻿using NFe.Danfe.PdfClown.Elementos;
 using NFe.Danfe.PdfClown.Enumeracoes;
 using NFe.Danfe.PdfClown.Modelo;
+using NFe.Danfe.PdfClown.Tools;
 
 namespace NFe.Danfe.PdfClown.Blocos
 {
@@ -9,6 +10,27 @@ namespace NFe.Danfe.PdfClown.Blocos
 
         public BlocoDuplicataFatura(DanfeViewModel viewModel, Estilo estilo) : base(viewModel, estilo)
         {
+            if (viewModel.ExibirTributosRtc)
+            {
+                var porLinha = viewModel.Orientacao == Orientacao.Paisagem ? 3 : 2;
+                for (int inicio = 0; inicio < viewModel.Duplicatas.Count; inicio += porLinha)
+                {
+                    var linha = new FlexibleLine(Width, 5.5F);
+                    foreach (var dup in viewModel.Duplicatas.Skip(inicio).Take(porLinha))
+                    {
+                        string texto = $"Nº {dup.Numero}   Venc. {dup.Vecimento.Formatar()}   Valor {dup.Valor.Formatar()}";
+                        linha.ComElemento(new TextoSimples(estilo, texto)
+                        {
+                            BordaTracejada = true,
+                            TamanhoFonte = 8,
+                            AlinhamentoVertical = AlinhamentoVertical.Centro
+                        });
+                    }
+                    MainVerticalStack.Add(linha.ComLargurasIguais());
+                }
+                return;
+            }
+
             var de = viewModel.Duplicatas.Select(x => new Duplicata(estilo, x)).ToList();
             var eh = de.First().Height;
 
