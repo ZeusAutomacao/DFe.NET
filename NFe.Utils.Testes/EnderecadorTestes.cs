@@ -143,6 +143,31 @@ namespace NFe.Utils.Testes
             var url = Enderecador.ObterUrlServico(ServicoNFe.NFeAutorizacao, configuracao);
             Assert.Equal("https://nfe.fazenda.sp.gov.br/ws/nfeautorizacao4.asmx", url);
         }
+
+        /// <summary>
+        /// Dada a configuracao padrao de URLs, quando obtem um servico da NF-e 4.00 do Ceara, entao usa a SVRS.
+        /// </summary>
+        [Theory]
+        [InlineData(ServicoNFe.NFeAutorizacao, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx")]
+        [InlineData(ServicoNFe.NFeRetAutorizacao, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/NfeRetAutorizacao/NFeRetAutorizacao4.asmx")]
+        [InlineData(ServicoNFe.NfeConsultaProtocolo, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx")]
+        [InlineData(ServicoNFe.NfeStatusServico, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx")]
+        [InlineData(ServicoNFe.NfeInutilizacao, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx")]
+        [InlineData(ServicoNFe.RecepcaoEventoCancelmento, TipoAmbiente.Producao, "https://nfe.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx")]
+        [InlineData(ServicoNFe.NfeConsultaCadastro, TipoAmbiente.Producao, "https://cad.svrs.rs.gov.br/ws/cadconsultacadastro/cadconsultacadastro4.asmx")]
+        [InlineData(ServicoNFe.NFeAutorizacao, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeAutorizacao/NFeAutorizacao4.asmx")]
+        [InlineData(ServicoNFe.NFeRetAutorizacao, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeRetAutorizacao/NFeRetAutorizacao4.asmx")]
+        [InlineData(ServicoNFe.NfeConsultaProtocolo, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeConsulta/NfeConsulta4.asmx")]
+        [InlineData(ServicoNFe.NfeStatusServico, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/NfeStatusServico/NfeStatusServico4.asmx")]
+        [InlineData(ServicoNFe.NfeInutilizacao, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/nfeinutilizacao/nfeinutilizacao4.asmx")]
+        [InlineData(ServicoNFe.RecepcaoEventoCancelmento, TipoAmbiente.Homologacao, "https://nfe-homologacao.svrs.rs.gov.br/ws/recepcaoevento/recepcaoevento4.asmx")]
+        public void DadaConfiguracaoPadrao_QuandoObtemServicoDaNFe4DoCeara_EntaoUsaSvrs(
+            ServicoNFe servico, TipoAmbiente ambiente, string urlEsperada)
+        {
+            var url = Enderecador.ObterUrlServico(servico, VersaoServico.Versao400, Estado.CE, ambiente,
+                ModeloDocumento.NFe, TipoEmissao.teNormal);
+            Assert.Equal(urlEsperada, url);
+        }
     }
 
     public class EstadosData : TheoryData<Estado, TipoAmbiente, ServicoNFe>
