@@ -15,6 +15,7 @@ using System.Collections.Generic;
 using DFe.Classes.Flags;
 using NFe.Classes.Informacoes.Identificacao.Tipos;
 using NFe.Classes.Informacoes.Transporte;
+using NFe.Classes.Protocolo;
 using NFe.Danfe.Html.CrossCutting;
 
 #endregion
@@ -69,6 +70,11 @@ namespace NFe.Danfe.Html.Dominio
         public string ProtocoloUso { get; }
 
         /// <summary>
+        ///     Frete por conta (modFrete - X02), independente da existência dos dados da transportadora
+        /// </summary>
+        public string FretePorConta { get; }
+
+        /// <summary>
         ///     Data emissão
         /// </summary>
         public DateTime DataEmissao { get; }
@@ -111,6 +117,18 @@ namespace NFe.Danfe.Html.Dominio
         ///     Credito empresa Software
         /// </summary>
         public string Creditos { get; }
+
+        /// <summary>
+        ///     QR Code informado no XML (qrCode - ZX02). Ainda não impresso no DANFE: a NT 2026.010 aguarda NT futura com
+        ///     as regras de formação do QR Code para o modelo 55
+        /// </summary>
+        public string QrCode { get; }
+
+        /// <summary>
+        ///     Descrição do Tipo de Regime de Apuração do IBS e da CBS, em maiúsculo (a NT 2026.010 não publica a tag de
+        ///     origem, então vem do chamador)
+        /// </summary>
+        public string TipoRegimeApuracao { get; }
 
         #endregion
 
@@ -169,14 +187,58 @@ namespace NFe.Danfe.Html.Dominio
 
 
         /// <summary>
+        ///     Cria o DANFE sem a data e hora do protocolo (o protocolo é impresso como recebido)
+        /// </summary>
+        /// <param name="nfe"></param>
+        /// <param name="status">Status</param>
+        /// <param name="protocolo">Protocolo retornado pela SEFAZ (pode já conter a data e hora)</param>
+        /// <param name="creditos">Créditos</param>
+        /// <param name="issqn">ISSQN</param>
+        /// <param name="logo">Logo</param>
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
+        public DanfeNFe(Classes.NFe nfe, Status status, string protocolo, string creditos, Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
+                : this(nfe, status, protocolo, null, creditos, issqn, logo, tipoRegimeApuracao)
+        {
+        }
+
+        /// <summary>
+        ///     Cria o DANFE com o protocolo do XML de retorno da SEFAZ. Imprime "número – dd/MM/yyyy HH:mm:ss" com o
+        ///     nProt e o dhRecbto (horário do XML, sem conversão de fuso)
+        /// </summary>
+        /// <param name="nfe"></param>
+        /// <param name="status">Status</param>
+        /// <param name="protocolo">Protocolo de autorização (protNFe do nfeProc)</param>
+        /// <param name="creditos">Créditos</param>
+        /// <param name="issqn">ISSQN</param>
+        /// <param name="logo">Logo</param>
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
+        public DanfeNFe(Classes.NFe nfe, Status status, protNFe protocolo, string creditos, Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
+                : this(nfe, status, protocolo?.infProt?.nProt,
+                        protocolo?.infProt != null && protocolo.infProt.dhRecbto != default(DateTimeOffset)
+                                ? protocolo.infProt.dhRecbto.DateTime
+                                : (DateTime?) null, creditos, issqn, logo, tipoRegimeApuracao)
+        {
+        }
+
+        /// <summary>
         /// ´
         /// </summary>
         /// <param name="nfe"></param>
         /// <param name="status">Status</param>
         /// <param name="protocolo">Número do protocolo retornado pela SEFAZ</param>
+        /// <param name="dataHoraProtocolo">
+        ///     Data e hora do protocolo de autorização de uso. Quando informada, o protocolo é impresso no formato
+        ///     "número – dd/MM/yyyy HH:mm:ss" (NT 2026.010)
+        /// </param>
         /// <param name="creditos">Créditos</param>
         /// <param name="issqn">ISSQN</param>
-        public DanfeNFe(Classes.NFe nfe, Status status,string protocolo, string creditos, Issqn issqn = null, string logo = "")
+        /// <param name="logo">Logo</param>
+        /// <param name="tipoRegimeApuracao">Descrição do Tipo de Regime de Apuração do IBS e da CBS</param>
+        public DanfeNFe(Classes.NFe nfe, Status status, string protocolo, DateTime? dataHoraProtocolo, string creditos,
+                Issqn issqn = null, string logo = "",
+                string tipoRegimeApuracao = null)
         {
             if (nfe == null) throw new ArgumentNullException(nameof(nfe));
             if(nfe.infNFe.ide.mod!=ModeloDocumento.NFe) throw new InvalidOperationException("Modelo da nota imcompatível com o esperado 55");
@@ -187,11 +249,36 @@ namespace NFe.Danfe.Html.Dominio
             var enderecoEmit = new Endereco(nfe.infNFe.emit.enderEmit.xLgr, nfe.infNFe.emit.enderEmit.xBairro, 
                     nfe.infNFe.emit.enderEmit.xMun, nfe.infNFe.emit.enderEmit.nro, nfe.infNFe.emit.enderEmit.CEP,
                     nfe.infNFe.emit.enderEmit.UF.ToString(), nfe.infNFe.emit.enderEmit.fone.ToString(), nfe.infNFe.emit.enderEmit.UF.ToString());
-            Emitente = new Emitente(nfe.infNFe.emit.xNome, nfe.infNFe.emit.IE, doc, logo, enderecoEmit);
+            Emitente = new Emitente(nfe.infNFe.emit.xNome, nfe.infNFe.emit.IE, doc, logo, enderecoEmit,
+                    ((int) nfe.infNFe.emit.CRT).ToString(), nfe.infNFe.emit.CRT.CrtDescricao());
 
             #endregion
 
             #region Transportadora
+
+            var frete = "";
+            switch (nfe.infNFe.transp?.modFrete)
+            {
+                case ModalidadeFrete.mfContaEmitenteOumfContaRemetente:
+                    frete = "Remet/Dest";
+                    break;
+                case ModalidadeFrete.mfContaDestinatario:
+                    frete = "Destinatário";
+                    break;
+                case ModalidadeFrete.mfContaTerceiros:
+                    frete = "Terceiros";
+                    break;
+                case ModalidadeFrete.mfProprioContaRemente:
+                    frete = "Remetente";
+                    break;
+                case ModalidadeFrete.mfProprioContaDestinatario:
+                    frete = "Próprio Destinatário";
+                    break;
+                case ModalidadeFrete.mfSemFrete:
+                    frete = "Sem Frete";break;
+
+            }
+            FretePorConta = frete;
 
             if (nfe.infNFe.transp?.transporta != null)
             {
@@ -204,29 +291,6 @@ namespace NFe.Danfe.Html.Dominio
                     placa = nfe.infNFe.transp.veicTransp.placa;
                     rntc = nfe.infNFe.transp.veicTransp.RNTC;
                 }
-                var frete = "";
-                switch (nfe.infNFe.transp.modFrete)
-                {
-                    case ModalidadeFrete.mfContaEmitenteOumfContaRemetente:
-                        frete = "Remet/Dest";
-                        break;
-                    case ModalidadeFrete.mfContaDestinatario:
-                        frete = "Destinatário";
-                        break;
-                    case ModalidadeFrete.mfContaTerceiros:
-                        frete = "Terceiros";
-                        break;
-                    case ModalidadeFrete.mfProprioContaRemente:
-                        frete = "Remetente";
-                        break;
-                    case ModalidadeFrete.mfProprioContaDestinatario:
-                        frete = "Próprio Destinatário";
-                        break;
-                    case ModalidadeFrete.mfSemFrete:
-                        frete = "Sem Frete";break;
-
-                }
-
                 var doc1 = nfe.infNFe.transp.transporta.CNPJ + nfe.infNFe.transp.transporta.CPF;
                 Transportadora = new Transportadora(new Endereco(nfe.infNFe.transp.transporta.xEnder, "",
                                 nfe.infNFe.transp.transporta.xMun, "", "", nfe.infNFe.transp.transporta.UF, "", ""),
@@ -286,7 +350,12 @@ namespace NFe.Danfe.Html.Dominio
 
             #region Protocolo
 
-            ProtocoloUso = protocolo;
+            //Só há protocolo quando a nota foi enviada/autorizada; com a data, ela sai ao lado do número (NT 2026.010)
+            ProtocoloUso = string.IsNullOrWhiteSpace(protocolo)
+                    ? null
+                    : dataHoraProtocolo.HasValue
+                            ? $"{protocolo.Trim()} – {dataHoraProtocolo.Value:dd/MM/yyyy HH:mm:ss}"
+                            : protocolo.Trim();
             #endregion
 
             #region Produtos
@@ -298,20 +367,36 @@ namespace NFe.Danfe.Html.Dominio
                 decimal valorIcms=0;
                 decimal icmsBaseCalculo = 0;
                 decimal pIcms = 0;
+                var possuiIcms = false;
                 if (item.imposto.ICMS != null)
                 {
                      var cst = item.imposto.ICMS.TipoICMS.Cst();
                      var csosn = item.imposto.ICMS.TipoICMS.Csosn();
-                     st = cst + csosn;
+                     st = item.imposto.ICMS.TipoICMS.orig() + cst + csosn;
+                     possuiIcms = item.imposto.ICMS.TipoICMS.PossuiValoresIcms();
                      valorIcms = item.imposto.ICMS.TipoICMS.vICMS();
                      icmsBaseCalculo = item.imposto.ICMS.TipoICMS.vBC();
                      pIcms = item.imposto.ICMS.TipoICMS.pICMS();
                 }
 
+                #region Reforma Tributária (IBS, CBS e IS)
+
+                var ibsCbs = item.imposto?.IBSCBS;
+                var gIbsCbs = ibsCbs?.gIBSCBS;
+                var isItem = item.imposto?.IS;
+
+                #endregion
+
                 Produtos.Add(new Produto(item.prod.cProd, item.prod.xProd, item.infAdProd,
                         item.prod.uTrib, item.prod.qTrib, item.prod.vUnTrib, valorIcms, item.prod.NCM, item.prod.CFOP.ToString(),
-                        st, icmsBaseCalculo,pIcms,item.imposto?.IPI?.TipoIPI.pIPI(), item.imposto?.IPI?.TipoIPI.vIPI(),item.prod.vProd));
-                 
+                        st, icmsBaseCalculo,pIcms,item.imposto?.IPI?.TipoIPI.pIPI(), item.imposto?.IPI?.TipoIPI.vIPI(),item.prod.vProd,
+                        item.imposto?.IPI?.TipoIPI?.vBC(), ibsCbs?.cClassTrib,
+                        gIbsCbs?.vBC, isItem?.vBCIS,
+                        gIbsCbs?.gIBSUF?.pIBSUF.ObterAliquotaEfetiva(gIbsCbs.gIBSUF.gRed), gIbsCbs?.gIBSUF?.vIBSUF,
+                        gIbsCbs?.gIBSMun?.pIBSMun.ObterAliquotaEfetiva(gIbsCbs.gIBSMun.gRed), gIbsCbs?.gIBSMun?.vIBSMun,
+                        gIbsCbs?.gCBS?.pCBS.ObterAliquotaEfetiva(gIbsCbs.gCBS.gRed), gIbsCbs?.gCBS?.vCBS,
+                        isItem?.pIS, isItem?.vIS, possuiIcms));
+
             });
 
             #endregion
@@ -351,18 +436,30 @@ namespace NFe.Danfe.Html.Dominio
 
             #region Imposto
 
-            Imposto = new Imposto(nfe.infNFe.total.ICMSTot.vBC, nfe.infNFe.total.ICMSTot.vICMS, nfe.infNFe.total.ICMSTot.vBCST,
-                    nfe.infNFe.total.ICMSTot.vST, nfe.infNFe.total.ICMSTot.vProd, nfe.infNFe.total.ICMSTot.vFrete,
-                    nfe.infNFe.total.ICMSTot.vSeg, nfe.infNFe.total.ICMSTot.vDesc, nfe.infNFe.total.ICMSTot.vOutro,
-                    nfe.infNFe.total.ICMSTot.vIPI, nfe.infNFe.total.ICMSTot.vNF,nfe.infNFe.total.ICMSTot.vTotTrib ?? 0,
-                    nfe.infNFe.total.ICMSTot.vPIS, nfe.infNFe.total.ICMSTot.vCOFINS, nfe.infNFe.total.ICMSTot.vICMSUFRemet,
-                    nfe.infNFe.total.ICMSTot.vICMSUFDest);
-            
+            var icmsTot = nfe.infNFe.total.ICMSTot;
+            var ibsCbsTot = nfe.infNFe.total.IBSCBSTot;
+            var isTot = nfe.infNFe.total.ISTot;
+            var gMono = ibsCbsTot?.gMono;
+            Imposto = new Imposto(icmsTot.vBC, icmsTot.vICMS, icmsTot.vBCST,
+                    icmsTot.vST, icmsTot.vProd, icmsTot.vFrete,
+                    icmsTot.vSeg, icmsTot.vDesc, icmsTot.vOutro,
+                    icmsTot.vIPI, icmsTot.vNF, icmsTot.vTotTrib ?? 0,
+                    icmsTot.vPIS, icmsTot.vCOFINS, icmsTot.vICMSUFRemet,
+                    icmsTot.vICMSUFDest,
+                    icmsTot.vFCP, icmsTot.vFCPST, icmsTot.vFCPUFDest, icmsTot.qBCMono, icmsTot.vICMSMono,
+                    icmsTot.qBCMonoReten, icmsTot.vICMSMonoReten,
+                    ibsCbsTot?.gCBS?.vCBS, ibsCbsTot?.gIBS?.gIBSUF?.vIBSUF, ibsCbsTot?.gIBS?.gIBSMun?.vIBSMun,
+                    isTot?.vIS,
+                    gMono?.vIBSMono, gMono?.vCBSMono, gMono?.vIBSMonoReten, gMono?.vCBSMonoReten,
+                    ibsCbsTot != null || isTot != null);
+
 
             
             #endregion
 
             Creditos = creditos;
+            QrCode = nfe.infNFeSupl?.qrCode;
+            TipoRegimeApuracao = tipoRegimeApuracao?.Trim().ToUpperInvariant();
             ISsqn = issqn;
             Chave = nfe.infNFe?.Id?.Replace("NFe", "");
             DataEmissao = nfe.infNFe.ide.dhEmi.ConverterFusoHorarioBrasil();  

@@ -47,7 +47,11 @@ namespace NFe.Danfe.App.Teste.Html
                 if (proc.NFe.infNFe.ide.mod != ModeloDocumento.NFe)
                     throw new Exception("O XML informado não é um NFe!");
 
-                var danfe = new DanfeNFe(proc.NFe, Status.Autorizada, "55512121121211", "Emissor Fiscal DSBR Brasil - www.dsbrbrasil.com.br");
+                var creditos = "Emissor Fiscal DSBR Brasil - www.dsbrbrasil.com.br";
+                //Com protocolo no XML, imprime número e data/hora de autorização; sem ele (pré-visualização), o campo fica vazio
+                var danfe = string.IsNullOrWhiteSpace(proc.protNFe?.infProt?.nProt)
+                    ? new DanfeNFe(proc.NFe, Status.Autorizada, (string) null, creditos)
+                    : new DanfeNFe(proc.NFe, Status.Autorizada, proc.protNFe, creditos);
                 IDanfeHtml2 d1 = new DanfeNfeHtml2(danfe);
                 var doc = d1.ObterDocHtmlAsync().Result;
                 

@@ -202,20 +202,72 @@
     margin-top: -1px;
   }
 
-  .nfeArea .boxImposto {
-    table-layout: fixed;
+  /* Quadros de totais: grade de 20 colunas (uma célula por campo). Os campos facultativos removidos do HTML não deixam
+     espaço vazio e o último campo de cada linha ocupa o espaço restante */
+  .nfeArea .boxTotal {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    font-family: "Times New Roman", serif;
+    font-size: 5pt;
+    color: #000;
   }
 
-  .nfeArea .boxImposto td {
-    width: 11.11%;
+  .nfeArea .boxTotal > div {
+    grid-column: span 5;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid #000;
+    border-radius: 2px;
+    padding: 2px;
+    min-height: 5mm;
   }
 
-  .nfeArea .boxImposto .nf-label {
+  .nfeArea .boxTotal > .c4 {
+    grid-column: span 4;
+  }
+
+  .nfeArea .boxTotal > .c16 {
+    grid-column: span 16;
+  }
+
+  .nfeArea .boxTotal > .total-nota:last-child {
+    grid-column: span 20;
+  }
+
+  .nfeArea .boxTotal .nf-label {
     font-size: 5pt;
   }
 
-  .nfeArea .boxImposto .info {
+  .nfeArea .boxTotal .info {
     text-align: right;
+  }
+
+  /* Facultativos do ICMS / IPI: depois dos 5 campos fixos, 4 por linha */
+  .nfeArea .boxTotal.icms > :nth-child(4n+2):last-child {
+    grid-column: span 20;
+  }
+
+  .nfeArea .boxTotal.icms > :nth-child(4n+3):last-child {
+    grid-column: span 15;
+  }
+
+  .nfeArea .boxTotal.icms > :nth-child(4n):last-child {
+    grid-column: span 10;
+  }
+
+  /* IBS / CBS / IS: 4 por linha */
+  .nfeArea .boxTotal.ibs > :nth-child(4n+1):last-child {
+    grid-column: span 20;
+  }
+
+  .nfeArea .boxTotal.ibs > :nth-child(4n+2):last-child {
+    grid-column: span 15;
+  }
+
+  .nfeArea .boxTotal.ibs > :nth-child(4n+3):last-child {
+    grid-column: span 10;
   }
 
   .nfeArea .wrapper-border2 {
@@ -235,7 +287,6 @@
     border-radius: 2px;
     /* border-width: 0 1px 1px; */
     /* height: 75.7mm; */
-    height: 62.6mm;
   }
 
   .nfeArea .wrapper-border table {
@@ -292,7 +343,7 @@
   }
 
   .nfeArea .freteConta .info {
-    line-height: 5mm;
+    line-height: 1em;
   }
 
   .page .boxFields td p {
@@ -352,6 +403,40 @@
     padding-top: 8px !important;
   }
 
+  .nfeArea .boxProdutoServico .rtc-lin {
+    display: flex;
+    justify-content: space-between;
+    gap: 1mm;
+    font-size: var(--rtc-fs, 5pt);
+    line-height: 1.25em;
+    white-space: nowrap;
+  }
+
+  .nfeArea .boxProdutoServico .rtc-par {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1mm;
+    font-size: var(--rtc-fs, 5pt);
+    line-height: 1.25em;
+    white-space: nowrap;
+  }
+
+  .nfeArea .boxProdutoServico .rtc-par > span {
+    min-width: 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 1mm;
+  }
+
+  .nfeArea .boxProdutoServico .rtc-inf {
+    font-size: 5pt;
+    display: block;
+  }
+
+  .nfeArea .boxProdutoServico td.txt-center-cell {
+    text-align: center;
+  }
+
   table td {
     /* background-color: aqua; */
     border-radius: 2px;
@@ -375,21 +460,21 @@
                 <tbody>
                     <tr>
                         <td colspan="2" class="txt-upper">
-                            Recebemos de [ds_company_issuer_name] os produtos e serviços
-                            constantes na nota fiscal indicada ao lado
+                            Recebemos de [ds_company_issuer_name] os produtos/serviços
+                            constantes da Nota Fiscal Eletrônica indicada ao lado
                         </td>
                         <td rowspan="2" class="tserie txt-center">
                             <span class="font-12" style="margin-bottom: 5px">NF-e</span>
                             <span>Nº [nl_invoice]</span>
-                            <span>Série [ds_invoice_serie]</span>
+                            <span>SÉRIE [ds_invoice_serie]</span>
                         </td>
                     </tr>
                     <tr>
-                        <td style="width: 32mm">
+                        <td style="width: 45mm">
                             <span class="nf-label">Data de recebimento</span>
                         </td>
-                        <td style="width: 124.6mm">
-                            <span class="nf-label">Identificação de assinatura do Recebedor</span>
+                        <td style="width: 100mm">
+                            <span class="nf-label">Identificação e assinatura do Recebedor</span>
                         </td>
                     </tr>
                 </tbody>
@@ -434,20 +519,17 @@
                                     <span>[nl_invoice]</span>
                                 </span>
                                 <span class="block bold">
-                                    <span>SÉRIE:</span>
+                                    <span>SÉRIE</span>
                                     <span>[ds_invoice_serie]</span>
                                 </span>
                                 <span class="block">
-                                    <span>Página</span>
-                                    <span>[actual_page]</span>
-                                    <span>de</span>
-                                    <span>[total_pages]</span>
+                                    <span>FOLHA</span>
+                                    <span>[actual_page]/[total_pages]</span>
                                 </span>
                             </p>
                         </td>
                         <td class="txt-upper" style="width: 85mm">
-                            <span class="nf-label">Controle do Fisco</span>
-                            <span class="codigo">
+                                                        <span class="codigo">
                                 <img alt="" style="width: 97%; margin: auto; height: 40px; margin: 5px 15px 5px 5px;" src="[BarCode]" />
                             </span>
                         </td>
@@ -461,9 +543,9 @@
                     <tr>
                         <td class="txt-center valign-middle">
                             <span class="block">
-                                Consulta de autenticidade no portal nacional da NF-e
+                                Consulte a autenticidade no portal nacional da NF-e
                             </span>
-                            www.nfe.fazenda.gov.br/portal ou no site da Sefaz Autorizada.
+                            www.nfe.fazenda.gov.br/portal ou no site da SEFAZ autorizadora.
                         </td>
                     </tr>
                 </tbody>
@@ -496,20 +578,40 @@
                             <span class="nf-label">INSCRIÇÃO ESTADUAL</span>
                             <span class="info">[nl_company_ie]</span>
                         </td>
-                        <td style="width: 67.5mm">
-                            <span class="nf-label">INSCRIÇÃO ESTADUAL DO SUBST. TRIB.</span>
+                        <td style="width: 64mm">
+                            <span class="nf-label">INSCRIÇÃO ESTADUAL DO SUBSTITUTO TRIBUTÁRIO</span>
                             <span class="info">[nl_company_ie_st]</span>
                         </td>
-                        <td style="width: 64.3mm">
-                            <span class="nf-label">CNPJ</span>
+                        <td style="width: 59.6mm">
+                            <span class="nf-label">CNPJ / CPF</span>
                             <span class="info">[nl_company_cnpj_cpf]</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
 
-            <!-- Destinatário/Emitente -->
-            <p class="area-name">Destinatário/Emitente</p>
+            <!-- Regime tributário / Regime de apuração do IBS e da CBS -->
+            <table cellpadding="0"
+                   cellspacing="0"
+                   class="boxRegime no-top border-table">
+                <tbody>
+                    <tr>
+                        <td>
+                            <span class="nf-label">CÓDIGO DO REGIME TRIBUTÁRIO</span>
+                            <span class="info">[ds_company_crt]</span>
+                        </td>
+                        <!--[ini_apuracao]-->
+                        <td style="width: 92.4mm">
+                            <span class="nf-label">TIPO DE REGIME DE APURAÇÃO DO IBS E DA CBS</span>
+                            <span class="info">[ds_company_apuracao_ibs_cbs]</span>
+                        </td>
+                        <!--[fim_apuracao]-->
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Destinatário / Remetente -->
+            <p class="area-name">Destinatário / Remetente</p>
             <table cellpadding="0" cellspacing="0" class="boxDestinatario border-table">
                 <tbody>
                     <tr>
@@ -521,7 +623,7 @@
                                             <span class="nf-label">NOME/RAZÃO SOCIAL</span>
                                             <span class="info">[ds_client_receiver_name]</span>
                                         </td>
-                                        <td style="width: 40mm">
+                                        <td style="width: 46.6mm">
                                             <span class="nf-label">CNPJ/CPF</span>
                                             <span class="info">[nl_client_cnpj_cpf]</span>
                                         </td>
@@ -529,7 +631,7 @@
                                 </tbody>
                             </table>
                         </td>
-                        <td style="width: 22mm">
+                        <td style="width: 33.1mm">
                             <span class="nf-label">DATA DE EMISSÃO</span>
                             <span class="info">[dt_invoice_issue]</span>
                         </td>
@@ -543,11 +645,11 @@
                                             <span class="nf-label">ENDEREÇO</span>
                                             <span class="info">[ds_client_address]</span>
                                         </td>
-                                        <td style="width: 47mm">
+                                        <td style="width: 43.2mm">
                                             <span class="nf-label">BAIRRO/DISTRITO</span>
                                             <span class="info">[ds_client_neighborhood]</span>
                                         </td>
-                                        <td style="width: 37.2mm">
+                                        <td style="width: 21.2mm">
                                             <span class="nf-label">CEP</span>
                                             <span class="info">[nu_client_cep]</span>
                                         </td>
@@ -556,7 +658,7 @@
                             </table>
                         </td>
                         <td>
-                            <span class="nf-label">DATA DE ENTR./SAÍDA</span>
+                            <span class="nf-label">DATA DE ENTRADA / SAÍDA</span>
                             <span class="info">[dt_input_output]</span>
                         </td>
                     </tr>
@@ -572,15 +674,15 @@
                                             <span class="nf-label">MUNICÍPIO</span>
                                             <span class="info">[ds_client_city_name]</span>
                                         </td>
-                                        <td style="width: 34mm">
+                                        <td style="width: 32.7mm">
                                             <span class="nf-label">FONE/FAX</span>
                                             <span class="info">[nl_client_phone_number]</span>
                                         </td>
-                                        <td style="width: 28mm">
+                                        <td style="width: 13.9mm">
                                             <span class="nf-label">UF</span>
                                             <span class="info">[ds_client_uf]</span>
                                         </td>
-                                        <td style="width: 51mm">
+                                        <td style="width: 46.3mm">
                                             <span class="nf-label">INSCRIÇÃO ESTADUAL</span>
                                             <span class="info">[ds_client_ie]</span>
                                         </td>
@@ -589,111 +691,99 @@
                             </table>
                         </td>
                         <td>
-                            <span class="nf-label">HORA ENTR./SAÍDA</span>
-                            <span id="info">[hr_input_output]</span>
+                            <span class="nf-label">HORA DE SAÍDA</span>
+                            <span class="info">[hr_input_output]</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
             <!-- Fatura -->
+            <!--[ini_fatura]-->
             <div class="boxFatura">
-                <p class="area-name">Fatura</p>
-                <table cellpadding="0" cellspacing="0" class="border-table">
-                    <tbody>
-                        <tr>
-                            <td>
-                                <span class="info">[duplicates]</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <p class="area-name">Fatura / Duplicatas</p>
+                [duplicates]
             </div>
+            <!--[fim_fatura]-->
 
-            <!-- Calculo do Imposto -->
-            <p class="area-name">Calculo do imposto</p>
+            <!-- Total dos produtos e total da nota -->
+            <p class="area-name">Total dos produtos e total da nota</p>
             <div class="wrapper-table">
-                <table cellpadding="0" cellspacing="0" class="boxImposto border-table">
-                    <tbody>
-                        <tr>
-                            <td>
-                                <span class="nf-label label-small">BASE DE CÁLC. DO ICMS</span>
-                                <span class="info">[tot_bc_icms]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO ICMS</span>
-                                <span class="info">[tot_icms]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small" style="font-size: 4pt">BASE DE CÁLC. DO ICMS ST</span>
-                                <span class="info">[tot_bc_icms_st]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO ICMS ST</span>
-                                <span class="info">[tot_icms_st]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">V. IMP. IMPORTAÇÃO</span>
-                                <span class="info">[vImport]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">V. ICMS UF REMET.</span>
-                                <span class="info">[vICMSUFRemet]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO FCP</span>
-                                <span class="info">[tot_icms_fcp]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO PIS</span>
-                                <span class="info">[tot_icms_pis]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">V. TOTAL DE PRODUTOS</span>
-                                <span class="info">[vl_total_prod]</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>
-                                <span class="nf-label">VALOR DO FRETE</span>
-                                <span class="info">[vl_shipping]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO SEGURO</span>
-                                <span class="info">[vl_insurance]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">DESCONTO</span>
-                                <span class="info">[vl_discount]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">OUTRAS DESP.</span>
-                                <span class="info">[vl_other_expense]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">VALOR DO IPI</span>
-                                <span class="info">[tot_total_ipi_tax]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label">V. ICMS UF DEST.</span>
-                                <span class="info">[vICMSUFDest]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">V. APROX. DO TRIBUTO</span>
-                                <span class="info">[ApproximateTax]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">VALOR DA CONFINS</span>
-                                <span class="info">[tot_icms_cofins]</span>
-                            </td>
-                            <td>
-                                <span class="nf-label label-small">V. TOTAL DA NOTA</span>
-                                <span class="info">[vl_total]</span>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="boxTotal produtos">
+                    <div class="c4"><span class="nf-label">VALOR TOTAL DOS PRODUTOS</span><span class="info">[vl_total_prod]</span></div>
+                    <div class="c4"><span class="nf-label">VALOR DO FRETE</span><span class="info">[vl_shipping]</span></div>
+                    <div class="c4"><span class="nf-label">VALOR DO SEGURO</span><span class="info">[vl_insurance]</span></div>
+                    <div class="c4"><span class="nf-label">DESCONTO</span><span class="info">[vl_discount]</span></div>
+                    <div class="c4"><span class="nf-label">OUTRAS DESPESAS</span><span class="info">[vl_other_expense]</span></div>
+                    <div class="c4 total-nota"><span class="nf-label">VALOR TOTAL DA NOTA</span><span class="info">[vl_total]</span></div>
+                    <!--[ini_tributo_aprox]-->
+                    <div class="c16"><span class="nf-label">V. APROX. DO TRIBUTO</span><span class="info">[vl_total_tax_approx]</span></div>
+                    <!--[fim_tributo_aprox]-->
+                </div>
             </div>
+            
+            <!-- Total do ICMS / IPI -->
+            <p class="area-name">Total do ICMS / IPI</p>
+            <div class="wrapper-table">
+                <div class="boxTotal icms">
+                    <div class="c4"><span class="nf-label">BASE DE CÁLCULO DO ICMS</span><span class="info">[tot_bc_icms]</span></div>
+                    <div class="c4"><span class="nf-label">VALOR DO ICMS</span><span class="info">[tot_icms]</span></div>
+                    <div class="c4"><span class="nf-label">BASE DE CÁLCULO DO ICMS ST</span><span class="info">[tot_bc_icms_st]</span></div>
+                    <div class="c4"><span class="nf-label">VALOR DO ICMS ST</span><span class="info">[tot_icms_st]</span></div>
+                    <div class="c4"><span class="nf-label">VALOR DO IPI</span><span class="info">[tot_total_ipi_tax]</span></div>
+                    <!--[ini_fcp]-->
+                    <div><span class="nf-label">VALOR DO FCP</span><span class="info">[tot_icms_fcp]</span></div>
+                    <!--[fim_fcp]-->
+                    <!--[ini_fcp_st]-->
+                    <div><span class="nf-label">VALOR DO FCP RETIDO POR ST</span><span class="info">[tot_icms_fcp_st]</span></div>
+                    <!--[fim_fcp_st]-->
+                    <!--[ini_difal]-->
+                    <div><span class="nf-label">VALOR DO DIFAL NA UF DE DESTINO</span><span class="info">[tot_icms_difal]</span></div>
+                    <!--[fim_difal]-->
+                    <!--[ini_fcp_uf_dest]-->
+                    <div><span class="nf-label">VALOR DO FCP NA UF DE DESTINO</span><span class="info">[tot_icms_fcp_uf_dest]</span></div>
+                    <!--[fim_fcp_uf_dest]-->
+                    <!--[ini_bc_icms_mono]-->
+                    <div><span class="nf-label">BC DO ICMS MONOFÁSICO</span><span class="info">[tot_bc_icms_mono]</span></div>
+                    <!--[fim_bc_icms_mono]-->
+                    <!--[ini_icms_mono]-->
+                    <div><span class="nf-label">VALOR DO ICMS MONOFÁSICO</span><span class="info">[tot_icms_mono]</span></div>
+                    <!--[fim_icms_mono]-->
+                    <!--[ini_bc_icms_mono_reten]-->
+                    <div><span class="nf-label">BC DO ICMS MONOFÁSICO POR RETENÇÃO</span><span class="info">[tot_bc_icms_mono_reten]</span></div>
+                    <!--[fim_bc_icms_mono_reten]-->
+                    <!--[ini_icms_mono_reten]-->
+                    <div><span class="nf-label">VALOR DO ICMS MONOFÁSICO POR RETENÇÃO</span><span class="info">[tot_icms_mono_reten]</span></div>
+                    <!--[fim_icms_mono_reten]-->
+                </div>
+            </div>
+            
+            <!-- Total do IBS / CBS / IS (exibido somente quando existir no XML) -->
+            <!--[ini_total_ibs_cbs_is]-->
+            <p class="area-name">Total do IBS / CBS / IS</p>
+            <div class="wrapper-table">
+                <div class="boxTotal ibs">
+                    <div><span class="nf-label">VALOR DA CBS</span><span class="info">[tot_cbs]</span></div>
+                    <div><span class="nf-label">VALOR DO IBS UF</span><span class="info">[tot_ibs_uf]</span></div>
+                    <div><span class="nf-label">VALOR DO IBS MUNICÍPIO</span><span class="info">[tot_ibs_mun]</span></div>
+                    <div><span class="nf-label">VALOR DO IMPOSTO SELETIVO</span><span class="info">[tot_is]</span></div>
+                    <!--[ini_ibs_mono]-->
+                    <div><span class="nf-label">VALOR DO IBS MONOFÁSICO</span><span class="info">[tot_ibs_mono]</span></div>
+                    <!--[fim_ibs_mono]-->
+                    <!--[ini_cbs_mono]-->
+                    <div><span class="nf-label">VALOR DA CBS MONOFÁSICA</span><span class="info">[tot_cbs_mono]</span></div>
+                    <!--[fim_cbs_mono]-->
+                    <!--[ini_ibs_mono_reten]-->
+                    <div><span class="nf-label">VALOR DO IBS MONOFÁSICO POR RETENÇÃO</span><span class="info">[tot_ibs_mono_reten]</span></div>
+                    <!--[fim_ibs_mono_reten]-->
+                    <!--[ini_cbs_mono_reten]-->
+                    <div><span class="nf-label">VALOR DA CBS MONOFÁSICA POR RETENÇÃO</span><span class="info">[tot_cbs_mono_reten]</span></div>
+                    <!--[fim_cbs_mono_reten]-->
+                </div>
+            </div>
+            <!--[fim_total_ibs_cbs_is]-->
+            
             <!-- Transportador/Volumes transportados -->
+            <!--[ini_transporte]-->
             <p class="area-name">Transportador/volumes transportados</p>
             <table cellpadding="0" cellspacing="0">
                 <tbody>
@@ -702,27 +792,23 @@
                             <span class="nf-label">RAZÃO SOCIAL</span>
                             <span class="info">[ds_transport_carrier_name]</span>
                         </td>
-                        <td class="freteConta" style="width: 32mm">
+                        <td class="freteConta" style="width: 25.6mm">
                             <span class="nf-label">FRETE POR CONTA</span>
-                            <div class="border">
-                                <span class="info">[ds_transport_code_shipping_type]</span>
-                            </div>
-                            <p>0 - Emitente</p>
-                            <p>1 - Destinatário</p>
+                            <span class="info">[ds_transport_code_shipping_type]</span>
                         </td>
-                        <td style="width: 17.3mm">
+                        <td style="width: 25.2mm">
                             <span class="nf-label">CÓDIGO ANTT</span>
                             <span class="info">[ds_transport_rntc]</span>
                         </td>
-                        <td style="width: 24.5mm">
-                            <span class="nf-label">PLACA</span>
+                        <td style="width: 24.8mm">
+                            <span class="nf-label">PLACA DO VEÍCULO</span>
                             <span class="info">[ds_transport_vehicle_plate]</span>
                         </td>
-                        <td style="width: 11.3mm">
+                        <td style="width: 14.8mm">
                             <span class="nf-label">UF</span>
                             <span class="info">[ds_transport_vehicle_uf]</span>
                         </td>
-                        <td style="width: 29.5mm">
+                        <td style="width: 35.6mm">
                             <span class="nf-label">CNPJ/CPF</span>
                             <span class="info">[nl_transport_cnpj_cpf]</span>
                         </td>
@@ -737,15 +823,15 @@
                             <span class="nf-label">ENDEREÇO</span>
                             <span class="content-spacer info">[ds_transport_address]</span>
                         </td>
-                        <td style="width: 32mm">
+                        <td style="width: 42.7mm">
                             <span class="nf-label">MUNICÍPIO</span>
                             <span class="info">[ds_transport_city]</span>
                         </td>
-                        <td style="width: 31mm">
+                        <td style="width: 14.4mm">
                             <span class="nf-label">UF</span>
                             <span class="info">[ds_transport_uf]</span>
                         </td>
-                        <td style="width: 51.4mm">
+                        <td style="width: 50.2mm">
                             <span class="nf-label">INSC. ESTADUAL</span>
                             <span class="info">[ds_transport_ie]</span>
                         </td>
@@ -759,51 +845,45 @@
                             <span class="nf-label">QUANTIDADE</span>
                             <span class="content-spacer info">[nu_transport_amount_transported_volumes]</span>
                         </td>
-                        <td style="width: 31.4mm">
+                        <td style="width: 36mm">
                             <span class="nf-label">ESPÉCIE</span>
                             <span class="info">[ds_transport_type_volumes_transported]</span>
                         </td>
-                        <td style="width: 31mm">
+                        <td style="width: 29mm">
                             <span class="nf-label">MARCA</span>
                             <span class="info">[ds_transport_mark_volumes_transported]</span>
                         </td>
-                        <td style="width: 31.5mm">
+                        <td style="width: 32.4mm">
                             <span class="nf-label">NUMERAÇÃO</span>
                             <span class="info">[ds_transport_number_volumes_transported]</span>
                         </td>
-                        <td style="width: 31.5mm">
+                        <td style="width: 27mm">
                             <span class="nf-label">PESO BRUTO</span>
                             <span class="info">[vl_transport_gross_weight]</span>
                         </td>
-                        <td style="width: 32.5mm">
+                        <td style="width: 27mm">
                             <span class="nf-label">PESO LÍQUIDO</span>
                             <span class="info">[vl_transport_net_weight]</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
+            <!--[fim_transporte]-->
+
             <!-- Dados do produto/serviço -->
             <p class="area-name">Dados do produto/serviço</p>
-            <div class="wrapper-border">
+            <div class="wrapper-border" style="height: [nu_altura_itens]mm">
                 <table cellpadding="0" cellspacing="0" class="boxProdutoServico">
                     <thead class="listProdutoServico" id="table">
                         <tr class="titles">
-                            <th class="cod" style="width: 15.5mm">CÓDIGO</th>
-                            <th class="descrit" style="width: 66.1mm">
-                                DESCRIÇÃO DO PRODUTO/SERVIÇO
-                            </th>
-                            <th class="ncmsh">NCMSH</th>
-                            <th class="cst">CST</th>
-                            <th class="cfop">CFOP</th>
-                            <th class="un">UN</th>
-                            <th class="amount">QTD.</th>
-                            <th class="valUnit">VLR.UNIT</th>
-                            <th class="valTotal">VLR.TOTAL</th>
-                            <th class="bcIcms">BC ICMS</th>
-                            <th class="valIcms">VLR.ICMS</th>
-                            <th class="valIpi">VLR.IPI</th>
-                            <th class="aliqIcms">ALIQ.ICMS</th>
-                            <th class="aliqIpi">ALIQ.IPI</th>
+                            <th class="descrit" style="width: 38mm">DESCRIÇÃO DO PRODUTO / SERVIÇO</th>
+                            <th class="cst" style="width: 11.5mm">CST / CFOP</th>
+                            <th class="amount" style="width: 14mm">QTD / UN</th>
+                            <th class="valUnit" style="width: 15.5mm">VLR UNIT</th>
+                            <th class="valTotal" style="width: 16mm">VLR TOTAL</th>
+                            <th class="bases" style="width: 25mm">BASES DE CÁLCULO</th>
+                            <th class="aliquotas" style="width: 24.5mm">ALÍQUOTAS</th>
+                            <th class="valores" style="width: 35.5mm">VALOR DOS TRIBUTOS</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -813,29 +893,32 @@
             </div>
 
             <!-- Calculo de ISSQN -->
+            <!--[ini_issqn]-->
             <p class="area-name">Calculo do issqn</p>
             <table cellpadding="0" cellspacing="0" class="boxIssqn border-table">
                 <tbody>
                     <tr>
-                        <td class="field inscrMunicipal">
+                        <td class="field inscrMunicipal" style="width: 50.5mm">
                             <span class="nf-label">INSCRIÇÃO MUNICIPAL</span>
                             <span class="info txt-center">[ds_company_im]</span>
                         </td>
-                        <td class="field valorTotal">
+                        <td class="field valorTotal" style="width: 43.2mm">
                             <span class="nf-label">VALOR TOTAL DOS SERVIÇOS</span>
                             <span class="info txt-right">[vl_total_serv]</span>
                         </td>
-                        <td class="field baseCalculo">
+                        <td class="field baseCalculo" style="width: 43.2mm">
                             <span class="nf-label">BASE DE CÁLCULO DO ISSQN</span>
                             <span class="info txt-right">[tot_bc_issqn]</span>
                         </td>
-                        <td class="field valorIssqn">
+                        <td class="field valorIssqn" style="width: 43.2mm">
                             <span class="nf-label">VALOR DO ISSQN</span>
                             <span class="info txt-right">[tot_issqn]</span>
                         </td>
                     </tr>
                 </tbody>
             </table>
+
+            <!--[fim_issqn]-->
 
             <!-- Dados adicionais -->
             <p class="area-name">Dados adicionais</p>
@@ -846,10 +929,12 @@
                     <tr>
                         <td class="field infoComplementar">
                             <span class="nf-label">INFORMAÇÕES COMPLEMENTARES</span>
-                            <span>[ds_additional_information]</span>
+                            <div style="max-height: [nu_altura_info_compl]mm; overflow: hidden">
+                                <span>[ds_additional_information]</span>
+                            </div>
                         </td>
-                        <td class="field reservaFisco" style="width: 85mm; height: 24mm">
-                            <span class="nf-label">RESERVA AO FISCO</span>
+                        <td class="field reservaFisco" style="width: 60mm; height: [nu_altura_reserva_fisco]mm">
+                            <span class="nf-label">RESERVADO AO FISCO</span>
                             <span></span>
                         </td>
                     </tr>
