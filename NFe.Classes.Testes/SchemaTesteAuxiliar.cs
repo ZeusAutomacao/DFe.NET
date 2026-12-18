@@ -188,4 +188,31 @@ internal static class SchemaTesteAuxiliar
         auxiliar.DocumentElement!.AppendChild(elemento);
         return Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
     }
+
+    /// <summary>Expõe um tipo complexo de DFeTiposBasicos_v1.00.xsd como raiz do grupo testado.</summary>
+    internal static IReadOnlyList<string> ValidarTipoBasico(XElement grupo, string tipo)
+    {
+        var auxiliar = CriarSchemaAuxiliar("DFeTiposBasicos_v1.00.xsd");
+        var elemento = auxiliar.CreateElement("xs", "element", NamespaceSchema);
+        elemento.SetAttribute("name", grupo.Name.LocalName);
+        elemento.SetAttribute("type", tipo);
+        auxiliar.DocumentElement!.AppendChild(elemento);
+        return Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
+    }
+
+    /// <summary>Valida o elemento <c>det</c> com sua declaração integral no leiaute oficial.</summary>
+    internal static IReadOnlyList<string> ValidarDet(string xml)
+    {
+        var oficial = new XmlDocument();
+        oficial.Load(CaminhoSchema("leiauteNFe_v4.00.xsd"));
+        var namespaces = new XmlNamespaceManager(oficial.NameTable);
+        namespaces.AddNamespace("xs", NamespaceSchema);
+        var elemento = (XmlElement)oficial.SelectNodes("//xs:element[@name='det']", namespaces)!.Cast<XmlNode>().Single();
+        // Como elemento global, o det não pode carregar a cardinalidade que tem dentro de infNFe.
+        elemento.RemoveAttribute("maxOccurs");
+        elemento.RemoveAttribute("minOccurs");
+        var auxiliar = CriarSchemaAuxiliar("leiauteNFe_v4.00.xsd");
+        auxiliar.DocumentElement!.AppendChild(auxiliar.ImportNode(elemento, true));
+        return Validar(xml, auxiliar);
+    }
 }

@@ -31,8 +31,20 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System.Xml.Serialization;
+
 namespace NFe.Classes.Informacoes.Detalhe
 {
+    /// <summary>
+    ///     VC04 - Indicador de referência com perda: 1 - IBS/CBS, 2 - ICMS, 3 - IBS/CBS e ICMS
+    /// </summary>
+    public enum IndRefPerda
+    {
+        [XmlEnum("1")] IbsCbs = 1,
+        [XmlEnum("2")] Icms = 2,
+        [XmlEnum("3")] IbsCbsEIcms = 3
+    }
+
     public class DFeReferenciado
     {
         /// <summary>
@@ -44,7 +56,14 @@ namespace NFe.Classes.Informacoes.Detalhe
         ///     VC03 - Número do item do documento referenciado.
         /// </summary>
         public int? nItem { get; set; }
-        
+
         public bool ShouldSerializenItem() => nItem.HasValue;
+
+        /// <summary>
+        ///     VC04 - Indicador de referência com perda
+        /// </summary>
+        public IndRefPerda? indRefPerda { get; set; }
+
+        public bool ShouldSerializeindRefPerda() => indRefPerda.HasValue;
     }
 }
