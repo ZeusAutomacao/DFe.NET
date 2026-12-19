@@ -67,16 +67,15 @@ namespace FastReport
       } catch{
         Memo53.Text=&quot;&quot;;
       }
-      if (Report.GetColumnValue(&quot;procEventoNFe.evento.infEvento.tpEvento&quot;).ToString() == &quot;110111&quot;)
-      {
+      var tpEvento = (NFeTipoEvento)Report.GetColumnValue(&quot;procEventoNFe.evento.infEvento.tpEvento&quot;);
+      if (tpEvento == NFeTipoEvento.TeNfeCancelamento)
         Memo40.Text=&quot;CANCELAMENTO DE NF-e&quot;;
-        BandCondicoesUso.Visible=false;
-      }
-      else
-      {
+      else if (tpEvento == NFeTipoEvento.TeNfeCartaCorrecao)
         Memo40.Text=&quot;CARTA DE CORREÇÃO ELETRÔNICA&quot;;
-        BandCondicoesUso.Visible=true;
-      }
+      else
+        Memo40.Text=(String)Report.GetColumnValue(&quot;procEventoNFe.evento.infEvento.detEvento.descEvento&quot;);
+      BandCondicoesUso.Visible = !string.IsNullOrEmpty((String)Report.GetColumnValue(&quot;procEventoNFe.evento.infEvento.detEvento.xCondUso&quot;));
+      Memo54.Text = Convert.ToInt32(tpEvento).ToString();
       try {
         Memo60.Text = DateTime.Parse(Report.GetColumnValue(&quot;procEventoNFe.retEvento.infEvento.dhRegEvento&quot;).ToString()).ToString();
       } catch{
