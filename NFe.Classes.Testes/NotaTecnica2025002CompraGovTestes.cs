@@ -36,12 +36,14 @@ using System.Xml.Linq;
 using System.Xml.Schema;
 using System.Xml.Serialization;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs.InformacoesCbs;
+using NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.Tipos;
 using NFe.Classes.Informacoes.Identificacao;
 using NFe.Classes.Informacoes.Identificacao.Tipos;
 
 namespace NFe.Classes.Testes;
 
-/// <summary>Testes da compra governamental acrescentada pela NT 2025.002.</summary>
+/// <summary>Testes da compra governamental e do gALCZFMCBS acrescentados pela NT 2025.002.</summary>
 [TestClass]
 public class NotaTecnica2025002CompraGovTestes
 {
@@ -51,15 +53,18 @@ public class NotaTecnica2025002CompraGovTestes
     [TestMethod]
     public void DadasReferenciasGovernamentaisQuandoSerializarEntaoDevePreservarOrdemEQuantidade()
     {
-        var compras = new gCompraGov
+        // Arrange
+        var compraGov = new gCompraGov
         {
             tpEnteGov = TpEnteGov.Uniao,
             tpOperGov = TpOperGov.FornecimentoComPagamentoJaRealizado,
             refDFeAnt = new List<string> { new('1', 44), new('2', 44) }
         };
 
-        var xml = Serializar(compras, "gCompraGov");
+        // Act
+        var xml = Serializar(compraGov, "gCompraGov");
 
+        // Assert
         CollectionAssert.AreEqual(new[] { "1", "2" }, xml.Elements(XName.Get("refDFeAnt", NamespaceNFe))
             .Select(elemento => elemento.Value[0].ToString()).ToArray());
         Assert.AreEqual("3", xml.Element(XName.Get("tpOperGov", NamespaceNFe))?.Value);
@@ -71,11 +76,88 @@ public class NotaTecnica2025002CompraGovTestes
     [TestMethod]
     public void DadaOperacaoGovernamentalQuatroQuandoSerializarEntaoDeveOmitirReferencias()
     {
-        var xml = Serializar(new gCompraGov { tpOperGov = TpOperGov.RecebimentoComFornecimentoPosterior }, "gCompraGov");
+        // Arrange
+        var compraGov = new gCompraGov { tpOperGov = TpOperGov.RecebimentoComFornecimentoPosterior };
 
+        // Act
+        var xml = Serializar(compraGov, "gCompraGov");
+
+        // Assert
         Assert.AreEqual("4", xml.Element(XName.Get("tpOperGov", NamespaceNFe))?.Value);
         Assert.IsFalse(xml.Elements(XName.Get("refDFeAnt", NamespaceNFe)).Any());
         ValidarFragmento(xml, "gCompraGov", false);
+    }
+
+    /// <summary>Verifica que o tpEnteGov 5 (consórcio público) e 6 (Comitê Gestor do IBS) sai no XML com esse valor e é aceito pelo schema.</summary>
+    [DataTestMethod]
+    [DataRow(TpEnteGov.ConsorcioPublico, "5")]
+    [DataRow(TpEnteGov.ComiteGestorIbs, "6")]
+    public void DadoEnteGovernamentalCincoOuSeisQuandoSerializarEntaoDeveGerarTpEnteGovAceitoPeloSchema(TpEnteGov tpEnteGov, string valorEsperado)
+    {
+        // Arrange
+        var compraGov = new gCompraGov { tpEnteGov = tpEnteGov, tpOperGov = TpOperGov.FornecimentoComPagamentoPosterior };
+
+        // Act
+        var xml = Serializar(compraGov, "gCompraGov");
+
+        // Assert
+        Assert.AreEqual(valorEsperado, xml.Element(XName.Get("tpEnteGov", NamespaceNFe))?.Value);
+        ValidarFragmento(xml, "gCompraGov", false);
+    }
+
+    /// <summary>Verifica que o nProcSuframa nulo não sai no XML e que o schema aceita o gALCZFMCBS sem ele.</summary>
+    [TestMethod]
+    public void DadoNProcSuframaNuloQuandoSerializarEntaoDeveOmitirCampoEDeveSerValidoEmComparacaoAoSchema()
+    {
+        // Arrange
+        var cbs = new gCBS
+        {
+            pCBS = 0m,
+            gALCZFMCBS = new gALCZFMCBS
+            {
+                tpALCZFMCBS = TpALCZFMCBS.SemProcessoSuframa,
+                pAliqEfetRegCBS = 0.90m,
+                vTribRegCBS = 0.90m
+            },
+            vCBS = 0m
+        };
+
+        // Act
+        var xml = Serializar(cbs, "gCBS");
+
+        // Assert
+        var grupo = xml.Element(XName.Get("gALCZFMCBS", NamespaceNFe));
+        Assert.AreEqual("1", grupo?.Element(XName.Get("tpALCZFMCBS", NamespaceNFe))?.Value);
+        Assert.IsFalse(xml.Descendants(XName.Get("nProcSuframa", NamespaceNFe)).Any());
+        ValidarFragmento(xml, "gCBS", false);
+    }
+
+    /// <summary>Verifica que o nProcSuframa informado sai no XML e que o schema aceita o gALCZFMCBS com ele.</summary>
+    [TestMethod]
+    public void DadoNProcSuframaInformadoQuandoSerializarEntaoDeveGerarCampoEDeveSerValidoEmComparacaoAoSchema()
+    {
+        // Arrange
+        var cbs = new gCBS
+        {
+            pCBS = 0m,
+            gALCZFMCBS = new gALCZFMCBS
+            {
+                tpALCZFMCBS = TpALCZFMCBS.ComProcessoSuframa,
+                nProcSuframa = "12345678",
+                pAliqEfetRegCBS = 0.90m,
+                vTribRegCBS = 0.90m
+            },
+            vCBS = 0m
+        };
+
+        // Act
+        var xml = Serializar(cbs, "gCBS");
+
+        // Assert
+        var grupo = xml.Element(XName.Get("gALCZFMCBS", NamespaceNFe));
+        Assert.AreEqual("2", grupo?.Element(XName.Get("tpALCZFMCBS", NamespaceNFe))?.Value);
+        Assert.AreEqual("12345678", grupo?.Element(XName.Get("nProcSuframa", NamespaceNFe))?.Value);
+        ValidarFragmento(xml, "gCBS", false);
     }
 
     /// <summary>Serializa um modelo da NF-e para XML.</summary>
@@ -86,6 +168,7 @@ public class NotaTecnica2025002CompraGovTestes
         serializador.Serialize(escrita, objeto);
         return XElement.Parse(escrita.ToString());
     }
+    
     /// <summary>Valida um fragmento contra o schema do projeto de exemplo.</summary>
     private static void ValidarFragmento(XElement xml, string nome, bool deveRejeitar)
     {
