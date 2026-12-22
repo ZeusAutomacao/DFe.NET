@@ -31,13 +31,16 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System;
+using System.Xml.Serialization;
+
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs
 {
     public class gEstornoCred
     {
         private decimal _vIBSEstCred;
         private decimal _vCBSEstCred;
-        
+
         /// <summary>
         /// UB117 - Valor do IBS a ser estornado
         /// </summary>
@@ -55,5 +58,23 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
             get => _vCBSEstCred.Arredondar(2);
             set => _vCBSEstCred = value;
         }
+
+        /// <summary>
+        /// UB119 - Data da ocorrência do perecimento, perda, roubo ou furto
+        /// </summary>
+        [XmlIgnore]
+        public DateTime? dPerda { get; set; }
+
+        /// <summary>
+        /// Proxy para dPerda no formato AAAA-MM-DD
+        /// </summary>
+        [XmlElement(ElementName = "dPerda")]
+        public string ProxyDPerda
+        {
+            get => dPerda?.ToString("yyyy-MM-dd");
+            set => dPerda = string.IsNullOrEmpty(value) ? (DateTime?)null : DateTime.Parse(value);
+        }
+
+        public bool ShouldSerializeProxyDPerda() => dPerda.HasValue;
     }
 }

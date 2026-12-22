@@ -30,6 +30,8 @@
 /* http://www.zeusautomacao.com.br/                                             */
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
+using System.Collections.Generic;
+using System.Linq;
 using System.Xml.Serialization;
 using NFe.Classes.Informacoes.Detalhe.Observacao;
 using NFe.Classes.Informacoes.Detalhe.Tributacao;
@@ -39,7 +41,7 @@ namespace NFe.Classes.Informacoes.Detalhe
     public class det
     {
         private decimal? _vItem;
-        
+
         /// <summary>
         ///     H02 - Número do item do NF
         /// </summary>
@@ -64,27 +66,49 @@ namespace NFe.Classes.Informacoes.Detalhe
         /// <summary>
         ///     V01 - Informações Adicionais do Produto
         /// </summary>
-        public string infAdProd { get; set; }        
-        
+        public string infAdProd { get; set; }
+
         /// <summary>
         ///     VA01 - Grupo de observações de uso livre (para o item da NF-e)
         /// </summary>
         [XmlElement(nameof(obsItem))]
         public obsItem obsItem { get; set; }
-        
+
         /// <summary>
         ///     VB01 - Valor Total do Item da NF-e
         /// </summary>
         public decimal? vItem
         {
-            get => _vItem; 
-            set => _vItem = value.Arredondar(2); 
+            get => _vItem;
+            set => _vItem = value.Arredondar(2);
         }
-        
+
         /// <summary>
         ///     VC01 - Documento Fiscal Eletrônico Referenciado
         /// </summary>
-        public DFeReferenciado DFeReferenciado { get; set; }
+        [XmlElement("DFeReferenciado")]
+        public List<DFeReferenciado> DFeReferenciados { get; set; } = new List<DFeReferenciado>();
+
+        /// <summary>
+        ///     Atalho para um único DF-e referenciado (primeiro da lista <see cref="DFeReferenciados" />)
+        /// </summary>
+        [XmlIgnore]
+        public DFeReferenciado DFeReferenciado
+        {
+            get => DFeReferenciados?.FirstOrDefault();
+            set
+            {
+                DFeReferenciados = new List<DFeReferenciado>();
+                if (value != null) DFeReferenciados.Add(value);
+            }
+        }
+
+        /// <summary>
+        ///     VC05 - Grupo de NF-e de pagamento antecipado referenciada (depois de DFeReferenciado)
+        /// </summary>
+        public gPagAntecipadoItem gPagAntecipado { get; set; }
+
+        public bool ShouldSerializeDFeReferenciados() => DFeReferenciados != null && DFeReferenciados.Count > 0;
 
         public bool ShouldSerializevItem() => vItem.HasValue;
     }

@@ -31,12 +31,32 @@
 /* Rua Comendador Francisco josé da Cunha, 111 - Itabaiana - SE - 49500-000     */
 /********************************************************************************/
 
+using System;
+using System.Xml.Serialization;
+using DFe.Utils;
+
 namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIbsCbs
 {
     public class gTransfCred
     {
         private decimal _vIbs;
         private decimal _vCbs;
+
+        /// <summary>
+        ///     UB106 - Ano e mês de referência do período de apuração (AAAA-MM)
+        /// </summary>
+        [XmlIgnore]
+        public DateTime? competApur { get; set; }
+
+        /// <summary>
+        ///     Proxy para competApur no formato AAAA-MM (somente ano e mês)
+        /// </summary>
+        [XmlElement(ElementName = "competApur")]
+        public string ProxyCompetApur
+        {
+            get => competApur.ParaDataAnoEMesString();
+            set => competApur = DateTime.Parse(value);
+        }
 
         /// <summary>
         ///     UB107 - Valor do IBS a ser transferido
@@ -46,7 +66,7 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
             get => _vIbs.Arredondar(2);
             set => _vIbs = value.Arredondar(2);
         }
-        
+
         /// <summary>
         ///     UB108 - Valor da CBS a ser transferida
         /// </summary>
