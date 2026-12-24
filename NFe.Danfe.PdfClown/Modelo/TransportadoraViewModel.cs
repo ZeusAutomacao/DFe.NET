@@ -2,6 +2,11 @@
 {
     public class TransportadoraViewModel : EmpresaViewModel
     {
+        internal bool PossuiDados => ModalidadeFrete != 9 ||
+            QuantidadeVolumes.HasValue || PesoBruto.HasValue || PesoLiquido.HasValue ||
+            new[] { RazaoSocial, CnpjCpf, Ie, EnderecoLogadrouro, Municipio, EnderecoUf,
+                Placa, VeiculoUf, CodigoAntt, Especie, Marca, Numeracao }.Any(s => !string.IsNullOrWhiteSpace(s));
+
         public static readonly Dictionary<int, string> ModalidadesFrete = new Dictionary<int, string>()
         {
             {0, "Por conta Remetente"},

@@ -10,7 +10,7 @@ namespace NFe.Danfe.PdfClown.Blocos
         public const float AlturaMinima = 25;
         private CampoMultilinha _cInfComplementares;
         private FlexibleLine _Linha;
-        private Campo _cReservadoFisco;
+        private CampoMultilinha _cReservadoFisco;
         public const float InfComplementaresLarguraPorcentagem = 75;
 
         public BlocoDadosAdicionais(DanfeViewModel viewModel, Estilo estilo) : base(viewModel, estilo)
@@ -20,8 +20,12 @@ namespace NFe.Danfe.PdfClown.Blocos
 
             _Linha = new FlexibleLine() { Height = _cInfComplementares.Height }
             .ComElemento(_cInfComplementares)
-            .ComElemento(_cReservadoFisco)
-            .ComLarguras(InfComplementaresLarguraPorcentagem, 0);
+            .ComElemento(_cReservadoFisco);
+
+            if (viewModel.ExibirTributosRtc && !string.IsNullOrWhiteSpace(viewModel.QrCode))
+                _Linha.ComElemento(new CampoQrCode(viewModel.QrCode, estilo)).ComLarguras(55, 25, 20);
+            else
+                _Linha.ComLarguras(viewModel.ExibirTributosRtc ? 55 : InfComplementaresLarguraPorcentagem, 0);
 
             MainVerticalStack.Add(_Linha);
         }
@@ -38,7 +42,8 @@ namespace NFe.Danfe.PdfClown.Blocos
                     _Linha.Width = value;
                     _Linha.Posicionar();
                     _cInfComplementares.Height = AlturaMinima;
-                    _Linha.Height = _cInfComplementares.Height;
+                    _cReservadoFisco.Height = AlturaMinima;
+                    _Linha.Height = Math.Max(_cInfComplementares.Height, _cReservadoFisco.Height);
                 }
             }
         }
