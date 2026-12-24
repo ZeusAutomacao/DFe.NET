@@ -41,7 +41,7 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
 
         /// <summary>
         ///     UB56 - Alíquota da CBS (em percentual)
-        /// </summary>~
+        /// </summary>
         [XmlElement(Order = 1)]
         public decimal pCBS
         {
@@ -68,9 +68,15 @@ namespace NFe.Classes.Informacoes.Detalhe.Tributacao.Compartilhado.InformacoesIb
         public gRed gRed { get; set; }
         
         /// <summary>
-        ///     UB67 - Valor da CBS
+        ///     UB66a - Grupo de operações em áreas incentivadas (ALC/ZFM) - CBS (alíquota zero)
         /// </summary>
         [XmlElement(Order = 5)]
+        public gALCZFMCBS gALCZFMCBS { get; set; }
+
+        /// <summary>
+        ///     UB67 - Valor da CBS
+        /// </summary>
+        [XmlElement(Order = 6)]
         public decimal vCBS
         {
             get => _vCbs.Arredondar(2);
