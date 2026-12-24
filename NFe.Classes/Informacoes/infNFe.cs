@@ -139,6 +139,10 @@ namespace NFe.Classes.Informacoes
         /// </summary>
         public infIntermed infIntermed { get; set; }
 
+        [XmlArray("gPgtoVinc"), XmlArrayItem("gPgto")]
+        public List<Pagamento.gPgtoVincItem> gPgtoVinc { get; set; }
+        public bool ShouldSerializegPgtoVinc() => gPgtoVinc != null && gPgtoVinc.Count != 0;
+
         /// <summary>
         ///     Z01 - Grupo de Informações Adicionais
         /// </summary>
