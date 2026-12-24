@@ -188,4 +188,42 @@ internal static class SchemaTesteAuxiliar
         auxiliar.DocumentElement!.AppendChild(elemento);
         return Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
     }
+
+    /// <summary>Valida o grupo de compra governamental com o tipo TCompraGov do pacote oficial.</summary>
+    internal static IReadOnlyList<string> ValidarCompraGov(XElement grupo)
+    {
+        var auxiliar = CriarSchemaAuxiliar("DFeTiposBasicos_v1.00.xsd");
+        var elemento = auxiliar.CreateElement("xs", "element", NamespaceSchema);
+        
+        elemento.SetAttribute("name", "gCompraGov");
+        elemento.SetAttribute("type", "TCompraGov");
+        
+        auxiliar.DocumentElement!.AppendChild(elemento);
+        
+        var mensagensDeErro = Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
+        
+        return mensagensDeErro;
+    }
+
+    /// <summary>Valida o gCBS do item com a declaração do tipo TCIBS_NFe, usado na NF-e e na NFC-e.</summary>
+    internal static IReadOnlyList<string> ValidarCbs(XElement grupo)
+    {
+        const string arquivo = "DFeTiposBasicos_v1.00.xsd";
+        
+        var oficial = new XmlDocument();
+        oficial.Load(CaminhoSchema(arquivo));
+        
+        var namespaces = new XmlNamespaceManager(oficial.NameTable);
+        namespaces.AddNamespace("xs", NamespaceSchema);
+        var elemento = oficial.SelectNodes("//xs:complexType[@name='TCIBS_NFe']//xs:element[@name='gCBS']", namespaces)!
+                                        .Cast<XmlNode>()
+                                        .Single();
+        
+        var auxiliar = CriarSchemaAuxiliar(arquivo);
+        auxiliar.DocumentElement!.AppendChild(auxiliar.ImportNode(elemento, true));
+        
+        var mensagensDeErro = Validar(grupo.ToString(SaveOptions.DisableFormatting), auxiliar);
+
+        return mensagensDeErro;
+    }
 }
