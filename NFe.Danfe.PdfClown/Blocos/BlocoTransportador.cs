@@ -17,16 +17,16 @@ namespace NFe.Danfe.PdfClown.Blocos
         {
             var transportadora = viewModel.Transportadora;
 
-            AdicionarLinhaCampos()
+            AdicionarLinhaCampos(tracejada: ViewModel.ExibirTributosRtc)
                 .ComCampo(Strings.RazaoSocial, transportadora.RazaoSocial)
                 .ComCampo("Frete", transportadora.ModalidadeFreteString, AlinhamentoHorizontal.Centro)
                 .ComCampo("Código ANTT", transportadora.CodigoAntt, AlinhamentoHorizontal.Centro)
                 .ComCampo("Placa do Veículo", transportadora.Placa, AlinhamentoHorizontal.Centro)
                 .ComCampo(Strings.UF, transportadora.VeiculoUf, AlinhamentoHorizontal.Centro)
-                .ComCampo(Strings.CnpjCpf, Formatador.FormatarCnpj(transportadora.CnpjCpf), AlinhamentoHorizontal.Centro)
+                .ComCampo(Strings.CnpjCpf, Formatador.FormatarCpfCnpj(transportadora.CnpjCpf), AlinhamentoHorizontal.Centro)
                 .ComLarguras(0, LarguraFrete, LarguraCampoCodigoAntt, LarguraCampoPlacaVeiculo, LarguraCampoUf, LarguraCampoCnpj);
 
-            AdicionarLinhaCampos()
+            AdicionarLinhaCampos(tracejada: ViewModel.ExibirTributosRtc)
                 .ComCampo(Strings.Endereco, transportadora.EnderecoLogadrouro)
                 .ComCampo(Strings.Municipio, transportadora.Municipio)
                 .ComCampo(Strings.UF, transportadora.EnderecoUf, AlinhamentoHorizontal.Centro)
@@ -35,13 +35,15 @@ namespace NFe.Danfe.PdfClown.Blocos
 
             var l = (float)(LarguraCampoCodigoAntt + LarguraCampoPlacaVeiculo + LarguraCampoUf + LarguraCampoCnpj) / 3F;
 
-            AdicionarLinhaCampos()
-                .ComCampoNumerico(Strings.Quantidade, transportadora.QuantidadeVolumes, 3)
+            var formatoPeso = ViewModel.ExibirTributosRtc ? "#,##0.000' kg'" : "N3";
+            var volumes = AdicionarLinhaCampos(tracejada: ViewModel.ExibirTributosRtc);
+            volumes.ComCampo(Strings.Quantidade, transportadora.QuantidadeVolumes.Formatar(ViewModel.ExibirTributosRtc ? "N0" : "N3"),
+                    AlinhamentoHorizontal.Direita)
                 .ComCampo("Espécie", transportadora.Especie)
                 .ComCampo("Marca", transportadora.Marca)
                 .ComCampo("Numeração", transportadora.Numeracao)
-                .ComCampoNumerico("Peso Bruto", transportadora.PesoBruto, 3)
-                .ComCampoNumerico("Peso Líquido", transportadora.PesoLiquido, 3)
+                .ComCampo("Peso Bruto", transportadora.PesoBruto.Formatar(formatoPeso), AlinhamentoHorizontal.Direita)
+                .ComCampo("Peso Líquido", transportadora.PesoLiquido.Formatar(formatoPeso), AlinhamentoHorizontal.Direita)
                 .ComLarguras(20F / 200F * 100, 0, 0, l, l, l);
 
         }

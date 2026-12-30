@@ -100,6 +100,15 @@ namespace NFe.Danfe.PdfClown.Modelo
         /// </summary>
         public string CRT { get; set; }
 
+        internal string DescricaoCRT => CRT switch
+        {
+            "1" => "1 - SIMPLES NACIONAL",
+            "2" => "2 - SIMPLES NACIONAL - EXCESSO DE SUBLIMITE",
+            "3" => "3 - REGIME NORMAL",
+            "4" => "4 - SIMPLES NACIONAL - MEI",
+            _ => CRT
+        };
+
         /// <summary>
         /// Linha 1 do Endereço
         /// </summary>
