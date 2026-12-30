@@ -62,7 +62,12 @@
         </CollectionViewSource>
     </Window.Resources>
     <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
         <GroupBox
+            Grid.RowSpan="2"
             Header="Configurações"
             HorizontalAlignment="Left"
             Margin="1,0,0,0"
@@ -439,6 +444,21 @@
                                         Name="CbxEnviarTributacaoDaReforma"
                                         VerticalAlignment="Top"
                                         Width="178" />
+                                </StackPanel>
+
+                                <StackPanel Margin="10,10,0,0">
+                                    <TextBlock Text="tpRegimeIBSCBS (NT 2026.005)" />
+                                    <ComboBox
+                                        HorizontalAlignment="Left"
+                                        Name="CboTpRegimeIbsCbs"
+                                        SelectionChanged="CboTpRegimeIbsCbs_OnSelectionChanged"
+                                        Width="330">
+                                        <ComboBoxItem Content="Não informar" />
+                                        <ComboBoxItem Content="1 - Simples com regime regular (CRT 1 ou 2)" />
+                                        <ComboBoxItem Content="2 - Opção pendente pelo CRT 1 (CRT 3)" />
+                                        <ComboBoxItem Content="3 - Opção pendente pelo CRT 2 (CRT 3)" />
+                                        <ComboBoxItem Content="4 - Opção pendente, regime regular (CRT 3)" />
+                                    </ComboBox>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>
@@ -1427,277 +1447,182 @@
             </StackPanel>
         </GroupBox>
         <TabControl
-            Height="316"
-            Margin="510,10,-0,0"
-            Name="TabSuperior"
-            VerticalAlignment="Top">
+            Grid.Row="0"
+            Margin="510,10,0,0"
+            Name="TabSuperior">
             <TabItem Header="NF-e/NFC-e">
-                <Grid Background="White">
-                    <Button
-                        Click="BtnStatusServico_Click"
-                        Content="Status do Serviço"
-                        HorizontalAlignment="Left"
-                        Margin="10,10,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnStatusServico" />
-                    <Button
-                        Click="BtnConsultaXml_Click"
-                        Content="Consultar carregando XML"
-                        HorizontalAlignment="Left"
-                        Margin="10,60,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaXml" />
-                    <Button
-                        Click="BtnConsultaChave_Click"
-                        Content="Consultar pela Chave"
-                        HorizontalAlignment="Left"
-                        Margin="192,60,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaChave" />
-                    <Button
-                        Click="BtnInutiliza_Click"
-                        Content="Inutilizar Numeração"
-                        HorizontalAlignment="Left"
-                        Margin="192,10,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnInutiliza" />
-                    <Button
-                        Click="BtnCriareEnviar3_Click"
-                        Content="Criar e Enviar 3.0 Ou 4.0"
-                        HorizontalAlignment="Left"
-                        Margin="10,35,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCriareEnviar3" />
-                    <Button
-                        Click="BtnConsultarReciboLote3_Click"
-                        Content="Consultar Recibo Lote 3.0 Ou 4.0"
-                        HorizontalAlignment="Left"
-                        Margin="192,35,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultarReciboLote3" />
-                    <Button
-                        Click="BtnGerarNfe3_Click"
-                        Content="Criar e Salvar XML 3.0 Ou 4.0"
-                        HorizontalAlignment="Left"
-                        Margin="374,37,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnGerarNfe3" />
-                    <Button
-                        Click="BtnCartaCorrecao_Click"
-                        Content="Carta de correção"
-                        HorizontalAlignment="Left"
-                        Margin="10,110,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCartaCorrecao" />
-                    <Button
-                        Click="BtnCancelarNFe_Click"
-                        Content="Cancelar"
-                        HorizontalAlignment="Left"
-                        Margin="192,85,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCancelarNFe" />
-                    <Button
-                        Click="BtnEnviaEpec_Click"
-                        Content="Enviar EPEC"
-                        HorizontalAlignment="Left"
-                        Margin="374,62,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnEnviaEpec" />
-                    <Button
-                        Click="BtnConsultaEpec_Click"
-                        Content="Consultar EPEC"
-                        HorizontalAlignment="Left"
-                        Margin="10,85,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaEpec" />
-                    <Button
-                        Click="BtnImportarXml_Click"
-                        Content="Importar XML"
-                        HorizontalAlignment="Left"
-                        Margin="374,10,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnImportarXml" />
-                    <Button
-                        Click="BtnValida_Click"
-                        Content="Validar"
-                        HorizontalAlignment="Left"
-                        Margin="374,110,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnValida" />
-                    <Button
-                        Click="BtnAssina_Click"
-                        Content="Assinar"
-                        HorizontalAlignment="Left"
-                        Margin="192,110,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnAssina" />
-                    <Button
-                        Click="BtnAdicionaNfeproc_Click"
-                        Content="Adicionar proc ao XML"
-                        HorizontalAlignment="Left"
-                        Margin="374,135,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnAdicionaNfeproc" />
-                    <Button
-                        Click="BtnCarregaXmlEnvia_Click"
-                        Content="Carregar XML e Enviar"
-                        HorizontalAlignment="Left"
-                        Margin="10,135,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCarregaXmlEnvia" />
-                    <Button
-                        Click="BtnConsultaCadastro_Click"
-                        Content="Consultar Cadastro"
-                        HorizontalAlignment="Left"
-                        Margin="192,135,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaCadastro" />
-                    <Button
-                        Click="BtnAdminCsc_Click"
-                        Content="Administrar CSC"
-                        HorizontalAlignment="Left"
-                        Margin="192,160,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnAdminCsc" />
-                    <Button
-                        Click="ButtonBase_OnClick"
-                        Content="Enviar Email"
-                        HorizontalAlignment="Left"
-                        Margin="10,160,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnEnviaEmail" />
-                    <Button
-                        Click="btn_NFeDistribuicaoDFe_Click"
-                        Content="NFe Distribuição DFe"
-                        Height="20"
-                        HorizontalAlignment="Left"
-                        Margin="374,160,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="btn_NFeDistribuicaoDFe" />
-                    <Button
-                        Click="BtnManifestacaoDestinatario_Click"
-                        Content="Manifestação Destinatário"
-                        Height="20"
-                        HorizontalAlignment="Left"
-                        Margin="10,185,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnManifestacaoDestinatario" />
-                    <Button
-                        Click="BtnCupom_Click"
-                        Content="DANFE NFC-e nativo"
-                        Height="20"
-                        HorizontalAlignment="Left"
-                        Margin="192,185,0,0"
-                        RenderTransformOrigin="0.551,2.396"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCupom" />
-                    <Button
-                        Click="BtnCancelarNFeSubstituicao_OnClick"
-                        Content="Cancelar por substituição"
-                        HorizontalAlignment="Left"
-                        Margin="374,85,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCancelarNFeSubstituicao" />
-                    <Button
-                        Click="BtnConsultaRecibo_Click"
-                        Content="Consultar Recibo"
-                        HorizontalAlignment="Left"
-                        Margin="375,185,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaRecibo" />
-                    <Button
-                        Click="BtnConsultaGtin_Click"
-                        Content="Consultar Gtin"
-                        HorizontalAlignment="Left"
-                        Margin="10,210,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConsultaGtin" />
-                    <Button
-                        Click="BtnInsucessoEntrega_Click"
-                        Content="Insucesso Entrega NFe"
-                        HorizontalAlignment="Left"
-                        Margin="192,210,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnInsucessoEntrega" />
-                    <Button
-                        Click="BtnCancInsucessoEntrega_Click"
-                        Content="Canc. Insucesso Entrega NFe"
-                        HorizontalAlignment="Left"
-                        Margin="375,210,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCancInsucessoEntrega" />
-                    <Button
-                        Click="BtnComprovanteEntrega_Click"
-                        Content="Comprovante Entrega NFe"
-                        HorizontalAlignment="Left"
-                        Margin="10,235,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnComprovanteEntrega" />
-                    <Button
-                        Click="BtnCancComprovanteEntrega_Click"
-                        Content="Canc. Comprovante Entrega NFe"
-                        HorizontalAlignment="Left"
-                        Margin="192,235,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCancComprovanteEntrega" />
-                    <Button
-                        Click="BtnConciliacaoFinanceira_Click"
-                        Content="Conciliação Financeira NFe"
-                        HorizontalAlignment="Left"
-                        Margin="10,260,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnConciliacaoFinanceira" />
-                    <Button
-                        Click="BtnCancConciliacaoFinanceira_Click"
-                        Content="Canc. Conciliação Financeira NFe"
-                        HorizontalAlignment="Left"
-                        Margin="192,260,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnCancConciliacaoFinanceira" />
-                    <Button
-                        Click="BtnAtorInteressado_Click"
-                        Content="Ator Interessado NFe"
-                        HorizontalAlignment="Left"
-                        Margin="375,235,0,0"
-                        VerticalAlignment="Top"
-                        Width="177"
-                        x:Name="BtnAtorInteressado" />
-                </Grid>
+                <!--  Lado a lado quando há largura; empilhados na janela padrão  -->
+                <WrapPanel Background="White">
+                    <WrapPanel.Resources>
+                        <Style TargetType="Button">
+                            <Setter Property="Height" Value="20" />
+                            <Setter Property="Margin" Value="2" />
+                        </Style>
+                    </WrapPanel.Resources>
+                    <GroupBox Header="Operações" Margin="2,0">
+                        <UniformGrid
+                            Columns="3"
+                            VerticalAlignment="Top"
+                            Width="546">
+                            <Button
+                                Click="BtnStatusServico_Click"
+                                Content="Status do Serviço"
+                                x:Name="BtnStatusServico" />
+                            <Button
+                                Click="BtnCriareEnviar3_Click"
+                                Content="Criar e Enviar 3.0 Ou 4.0"
+                                x:Name="BtnCriareEnviar3" />
+                            <Button
+                                Click="BtnGerarNfe3_Click"
+                                Content="Criar e Salvar XML 3.0 Ou 4.0"
+                                x:Name="BtnGerarNfe3" />
+                            <Button
+                                Click="BtnCarregaXmlEnvia_Click"
+                                Content="Carregar XML e Enviar"
+                                x:Name="BtnCarregaXmlEnvia" />
+                            <Button
+                                Click="BtnConsultarReciboLote3_Click"
+                                Content="Consultar Recibo Lote 3.0 Ou 4.0"
+                                x:Name="BtnConsultarReciboLote3" />
+                            <Button
+                                Click="BtnConsultaRecibo_Click"
+                                Content="Consultar Recibo"
+                                x:Name="BtnConsultaRecibo" />
+                            <Button
+                                Click="BtnConsultaChave_Click"
+                                Content="Consultar pela Chave"
+                                x:Name="BtnConsultaChave" />
+                            <Button
+                                Click="BtnConsultaXml_Click"
+                                Content="Consultar carregando XML"
+                                x:Name="BtnConsultaXml" />
+                            <Button
+                                Click="BtnConsultaEpec_Click"
+                                Content="Consultar EPEC"
+                                x:Name="BtnConsultaEpec" />
+                            <Button
+                                Click="BtnImportarXml_Click"
+                                Content="Importar XML"
+                                x:Name="BtnImportarXml" />
+                            <Button
+                                Click="BtnAssina_Click"
+                                Content="Assinar"
+                                x:Name="BtnAssina" />
+                            <Button
+                                Click="BtnValida_Click"
+                                Content="Validar"
+                                x:Name="BtnValida" />
+                            <Button
+                                Click="BtnAdicionaNfeproc_Click"
+                                Content="Adicionar proc ao XML"
+                                x:Name="BtnAdicionaNfeproc" />
+                            <Button
+                                Click="BtnInutiliza_Click"
+                                Content="Inutilizar Numeração"
+                                x:Name="BtnInutiliza" />
+                            <Button
+                                Click="BtnCupom_Click"
+                                Content="DANFE NFC-e nativo"
+                                x:Name="BtnCupom" />
+                            <Button
+                                Click="ButtonBase_OnClick"
+                                Content="Enviar Email"
+                                x:Name="BtnEnviaEmail" />
+                            <Button
+                                Click="btn_NFeDistribuicaoDFe_Click"
+                                Content="NFe Distribuição DFe"
+                                x:Name="btn_NFeDistribuicaoDFe" />
+                            <Button
+                                Click="BtnConsultaCadastro_Click"
+                                Content="Consultar Cadastro"
+                                x:Name="BtnConsultaCadastro" />
+                            <Button
+                                Click="BtnConsultaGtin_Click"
+                                Content="Consultar Gtin"
+                                x:Name="BtnConsultaGtin" />
+                            <Button
+                                Click="BtnAdminCsc_Click"
+                                Content="Administrar CSC"
+                                x:Name="BtnAdminCsc" />
+                        </UniformGrid>
+                    </GroupBox>
+                    <GroupBox Header="Eventos" Margin="2,0">
+                        <StackPanel>
+                            <UniformGrid
+                                Columns="3"
+                                Width="546">
+                                <Button
+                                    Click="BtnCancelarNFe_Click"
+                                    Content="Cancelar"
+                                    x:Name="BtnCancelarNFe" />
+                                <Button
+                                    Click="BtnCancelarNFeSubstituicao_OnClick"
+                                    Content="Cancelar por substituição"
+                                    x:Name="BtnCancelarNFeSubstituicao" />
+                                <Button
+                                    Click="BtnCartaCorrecao_Click"
+                                    Content="Carta de correção"
+                                    x:Name="BtnCartaCorrecao" />
+                                <Button
+                                    Click="BtnManifestacaoDestinatario_Click"
+                                    Content="Manifestação Destinatário"
+                                    x:Name="BtnManifestacaoDestinatario" />
+                                <Button
+                                    Click="BtnAtorInteressado_Click"
+                                    Content="Ator Interessado NFe"
+                                    x:Name="BtnAtorInteressado" />
+                                <Button
+                                    Click="BtnEnviaEpec_Click"
+                                    Content="Enviar EPEC"
+                                    x:Name="BtnEnviaEpec" />
+                            </UniformGrid>
+                            <UniformGrid
+                                Columns="2"
+                                HorizontalAlignment="Left"
+                                Width="364">
+                                <Button
+                                    Click="BtnInsucessoEntrega_Click"
+                                    Content="Insucesso Entrega NFe"
+                                    x:Name="BtnInsucessoEntrega" />
+                                <Button
+                                    Click="BtnCancInsucessoEntrega_Click"
+                                    Content="Canc. Insucesso Entrega NFe"
+                                    x:Name="BtnCancInsucessoEntrega" />
+                                <Button
+                                    Click="BtnComprovanteEntrega_Click"
+                                    Content="Comprovante Entrega NFe"
+                                    x:Name="BtnComprovanteEntrega" />
+                                <Button
+                                    Click="BtnCancComprovanteEntrega_Click"
+                                    Content="Canc. Comprovante Entrega NFe"
+                                    x:Name="BtnCancComprovanteEntrega" />
+                                <Button
+                                    Click="BtnConciliacaoFinanceira_Click"
+                                    Content="Conciliação Financeira NFe"
+                                    x:Name="BtnConciliacaoFinanceira" />
+                                <Button
+                                    Click="BtnCancConciliacaoFinanceira_Click"
+                                    Content="Canc. Conciliação Financeira NFe"
+                                    x:Name="BtnCancConciliacaoFinanceira" />
+                                <Button
+                                    Click="BtnVinculacaoPagamento_Click"
+                                    Content="Vinculação Pagamento NFe"
+                                    x:Name="BtnVinculacaoPagamento" />
+                                <Button
+                                    Click="BtnCancVinculacaoPagamento_Click"
+                                    Content="Canc. Vinc. Pagamento NFe"
+                                    x:Name="BtnCancVinculacaoPagamento" />
+                            </UniformGrid>
+                        </StackPanel>
+                    </GroupBox>
+                </WrapPanel>
             </TabItem>
 
         </TabControl>
-        <TabControl Margin="509,331,0,0" Name="TabInferior">
+        <TabControl
+            Grid.Row="1"
+            Margin="509,5,0,0"
+            Name="TabInferior">
             <TabItem Header="Envio">
                 <Grid Background="#FFE5E5E5">
                     <Grid.ColumnDefinitions>

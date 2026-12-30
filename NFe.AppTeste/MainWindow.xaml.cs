@@ -222,6 +222,7 @@ namespace NFe.AppTeste
                 #endregion
 
                 CbxEnviarTributacaoDaReforma.IsChecked = _configuracoes.EnviarTributacaoIbsCbsIs;
+                CboTpRegimeIbsCbs.SelectedIndex = (int)(_configuracoes.Emitente.tpRegimeIBSCBS ?? 0);
             }
             catch (Exception ex)
             {
@@ -912,6 +913,188 @@ namespace NFe.AppTeste
                 );
 
                 TrataRetorno(retornoConciliacao);
+
+                #endregion
+            }
+            catch (ComunicacaoException ex)
+            {
+                Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+            catch (ValidacaoSchemaException ex)
+            {
+                Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+            catch (Exception ex)
+            {
+                if (!string.IsNullOrEmpty(ex.Message))
+                    Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+        }
+
+        private void BtnVinculacaoPagamento_Click(object sender, RoutedEventArgs e)
+        {
+            const string titulo = "Vinculação Pagamento NFe";
+
+            try
+            {
+                #region Vinculação Pagamento NFe (evento 110300, NT 2026.006)
+
+                var idlote = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Identificador de controle do Lote de envio:",
+                    "1"
+                );
+                if (string.IsNullOrEmpty(idlote))
+                    throw new Exception("A Id do Lote deve ser informada!");
+
+                var sequenciaEvento = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Número sequencial do evento:",
+                    "1"
+                );
+                if (string.IsNullOrEmpty(sequenciaEvento))
+                    throw new Exception("O número sequencial deve ser informado!");
+
+                var chave = Funcoes.InpuBox(this, titulo, "Chave da NFe:");
+                if (string.IsNullOrEmpty(chave))
+                    throw new Exception("A Chave deve ser informada!");
+                if (chave.Length != 44)
+                    throw new Exception("Chave deve conter 44 caracteres!");
+
+                var protocolo = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Protocolo de autorização da NFe:"
+                );
+                if (string.IsNullOrEmpty(protocolo))
+                    throw new Exception("O protocolo de autorização deve ser informado!");
+
+                var idTransacao = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Identificador da transação (2 a 35 caracteres):",
+                    "TESTE" + DateTime.Now.ToString("yyyyMMddHHmmss")
+                );
+                if (string.IsNullOrEmpty(idTransacao))
+                    throw new Exception("O identificador da transação deve ser informado!");
+
+                var meioPagamento = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Meio de Pagamento (2 dígitos):",
+                    "17"
+                );
+                if (string.IsNullOrEmpty(meioPagamento))
+                    throw new Exception("Código do Meio de pagamento deve ser informado!");
+
+                var cnpjRecebedor = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "CNPJ do recebedor do pagamento (14 caracteres):",
+                    _configuracoes.Emitente.CNPJ ?? ""
+                );
+                if (string.IsNullOrEmpty(cnpjRecebedor))
+                    throw new Exception("O CNPJ do recebedor deve ser informado!");
+
+                var cnpjBasePsp = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "CNPJ base da instituição de pagamento (8 caracteres):",
+                    "00000000"
+                );
+                if (string.IsNullOrEmpty(cnpjBasePsp))
+                    throw new Exception("O CNPJ base da instituição deve ser informado!");
+
+                var servicoNFe = new ServicosNFe(_configuracoes.CfgServico);
+                var cpfcnpj = string.IsNullOrEmpty(_configuracoes.Emitente.CNPJ)
+                    ? _configuracoes.Emitente.CPF
+                    : _configuracoes.Emitente.CNPJ;
+
+                var retornoVinculacao = servicoNFe.RecepcaoEventoVinculacaoTransacaoDePagamento(
+                    Convert.ToInt32(idlote),
+                    Convert.ToInt16(sequenciaEvento),
+                    cpfcnpj,
+                    chave,
+                    protocolo,
+                    idTransacao,
+                    meioPagamento,
+                    cnpjRecebedor,
+                    cnpjBasePsp
+                );
+
+                TrataRetorno(retornoVinculacao);
+
+                #endregion
+            }
+            catch (ComunicacaoException ex)
+            {
+                Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+            catch (ValidacaoSchemaException ex)
+            {
+                Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+            catch (Exception ex)
+            {
+                if (!string.IsNullOrEmpty(ex.Message))
+                    Funcoes.Mensagem(ex.Message, "Erro", MessageBoxButton.OK);
+            }
+        }
+
+        private void BtnCancVinculacaoPagamento_Click(object sender, RoutedEventArgs e)
+        {
+            const string titulo = "Cancelar Vinculação Pagamento NFe";
+
+            try
+            {
+                #region Cancelar Vinculação Pagamento NFe (evento 110001)
+
+                var idlote = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Identificador de controle do Lote de envio:",
+                    "1"
+                );
+                if (string.IsNullOrEmpty(idlote))
+                    throw new Exception("A Id do Lote deve ser informada!");
+
+                var sequenciaEvento = Funcoes.InpuBox(
+                    this,
+                    titulo,
+                    "Número sequencial do evento:",
+                    "1"
+                );
+                if (string.IsNullOrEmpty(sequenciaEvento))
+                    throw new Exception("O número sequencial deve ser informado!");
+
+                var chave = Funcoes.InpuBox(this, titulo, "Chave da NFe:");
+                if (string.IsNullOrEmpty(chave))
+                    throw new Exception("A Chave deve ser informada!");
+                if (chave.Length != 44)
+                    throw new Exception("Chave deve conter 44 caracteres!");
+
+                var nProtEvento = Funcoes.InpuBox(this, titulo, "Nº Prot Evento:");
+                if (string.IsNullOrEmpty(nProtEvento))
+                    throw new Exception("O nº Prot Evento deve ser informado!");
+
+                var servicoNFe = new ServicosNFe(_configuracoes.CfgServico);
+                var cpfcnpj = string.IsNullOrEmpty(_configuracoes.Emitente.CNPJ)
+                    ? _configuracoes.Emitente.CPF
+                    : _configuracoes.Emitente.CNPJ;
+
+                var retornoCancelamento = servicoNFe.RecepcaoEventoCancelamentoDeEvento(
+                    Convert.ToInt32(idlote),
+                    Convert.ToInt16(sequenciaEvento),
+                    cpfcnpj,
+                    chave,
+                    "110300",
+                    nProtEvento,
+                    Classes.Servicos.Evento.TipoAutor.taEmpresaEmitente
+                );
+
+                TrataRetorno(retornoCancelamento);
 
                 #endregion
             }
@@ -1745,10 +1928,13 @@ namespace NFe.AppTeste
 
             for (var i = 0; i < 5; i++)
             {
-                infNFe.det.Add(GetDetalhe(i, infNFe.emit.CRT, modelo));
+                var detalhe = GetDetalhe(i, infNFe.emit.CRT, modelo);
+                PreencherSimplesNacionalNoItem(detalhe, infNFe.emit);
+                infNFe.det.Add(detalhe);
             }
 
             infNFe.total = GetTotal(versao, infNFe.det);
+            PreencherSimplesNacionalNoTotal(infNFe);
 
             if (
                 infNFe.ide.mod == ModeloDocumento.NFe
@@ -1766,6 +1952,153 @@ namespace NFe.AppTeste
 
             return infNFe;
         }
+
+
+        #region Simples Nacional - NT 2026.005
+
+        //Alíquotas somente para teste. Mude aqui para usar outros valores.
+        private const decimal AliquotaIbsUf = 0.10m;
+        private const decimal AliquotaIbsMun = 0m;
+        private const decimal AliquotaCbs = 0.90m;
+        private const decimal AliquotaIbsSimplesNacional = 2m;
+        private const decimal AliquotaCbsSimplesNacional = 3m;
+
+        /// <summary>
+        ///     Preenche cAtivSN, gIBSCBS e gTribSN conforme a tabela 2.3 da NT 2026.005, a partir do CRT e do tpRegimeIBSCBS.
+        /// </summary>
+        private void PreencherSimplesNacionalNoItem(det det, emit emit)
+        {
+            if (!DeveInformarSimplesNacional(emit))
+                return;
+
+            bool informarGIbsCbs, informarGIbsSn, informarGCbsSn;
+            var aliquotaCbs = AliquotaCbs;
+
+            switch (emit.tpRegimeIBSCBS)
+            {
+                case null when emit.CRT == CRT.SimplesNacional:
+                    informarGIbsCbs = false;
+                    informarGIbsSn = informarGCbsSn = true;
+                    break;
+                case null when emit.CRT == CRT.SimplesNacionalExcessoSublimite:
+                    informarGIbsCbs = informarGCbsSn = true;
+                    informarGIbsSn = false;
+                    aliquotaCbs = 0;
+                    break;
+                case tpRegimeIBSCBS.SimplesNacionalRegimeRegular when emit.CRT != CRT.RegimeNormal:
+                case tpRegimeIBSCBS.RegimeNormalOpcaoPendenteSimplesNacionalRegimeRegular when emit.CRT == CRT.RegimeNormal:
+                    informarGIbsCbs = true;
+                    informarGIbsSn = informarGCbsSn = false;
+                    break;
+                case tpRegimeIBSCBS.RegimeNormalOpcaoPendenteSimplesNacional when emit.CRT == CRT.RegimeNormal:
+                    informarGIbsCbs = informarGIbsSn = informarGCbsSn = true;
+                    break;
+                case tpRegimeIBSCBS.RegimeNormalOpcaoPendenteSimplesNacionalExcessoSublimite when emit.CRT == CRT.RegimeNormal:
+                    informarGIbsCbs = informarGCbsSn = true;
+                    informarGIbsSn = false;
+                    break;
+                default:
+                    throw new Exception("O tpRegimeIBSCBS selecionado não é compatível com o CRT do emitente!");
+            }
+
+            //Cada um dos 5 itens da nota usa um dos 5 códigos: 01, 02, 03, 04 e 90
+            det.prod.cAtivSN = (cAtivSN)Enum.GetValues(typeof(cAtivSN)).GetValue(det.nItem - 1);
+
+            var valorLiquido = det.prod.vProd - (det.prod.vDesc ?? 0);
+            var baseCalculo = valorLiquido - ((det.imposto.ICMS.TipoICMS as ICMS00)?.vICMS ?? 0);
+            var valorIbsUf = (baseCalculo * AliquotaIbsUf / 100).Arredondar(2);
+            var valorIbsMun = (baseCalculo * AliquotaIbsMun / 100).Arredondar(2);
+
+            det.imposto.IS = null;
+            det.imposto.IBSCBS = new IBSCBS
+            {
+                CST = CST.Cst000,
+                cClassTrib = "000001",
+                gIBSCBS = informarGIbsCbs
+                    ? new gIBSCBS
+                    {
+                        vBC = baseCalculo,
+                        gIBSUF = new gIBSUF { pIBSUF = AliquotaIbsUf, vIBSUF = valorIbsUf },
+                        gIBSMun = new gIBSMun { pIBSMun = AliquotaIbsMun, vIBSMun = valorIbsMun },
+                        vIBS = valorIbsUf + valorIbsMun,
+                        gCBS = new gCBS
+                        {
+                            pCBS = aliquotaCbs,
+                            vCBS = (baseCalculo * aliquotaCbs / 100).Arredondar(2),
+                        },
+                    }
+                    : null,
+                gTribSN = informarGCbsSn
+                    ? new gTribSN
+                    {
+                        gIBSSN = informarGIbsSn
+                            ? new gIBSSN
+                            {
+                                pIBSSN = AliquotaIbsSimplesNacional,
+                                vIBSSN = (valorLiquido * AliquotaIbsSimplesNacional / 100).Arredondar(2),
+                            }
+                            : null,
+                        gCBSSN = new gCBSSN
+                        {
+                            pCBSSN = AliquotaCbsSimplesNacional,
+                            vCBSSN = (valorLiquido * AliquotaCbsSimplesNacional / 100).Arredondar(2),
+                        },
+                    }
+                    : null,
+            };
+        }
+
+        /// <summary>
+        ///     Totaliza os itens. O gTribSN do total só pode existir quando algum item tem o grupo (rejeições 1275 e 1276)
+        ///     e deve ser a soma dos itens (rejeições 1277 e 1284).
+        /// </summary>
+        private void PreencherSimplesNacionalNoTotal(infNFe infNFe)
+        {
+            if (!DeveInformarSimplesNacional(infNFe.emit))
+                return;
+
+            var gruposIbsCbs = infNFe.det.Select(d => d.imposto.IBSCBS.gIBSCBS).Where(g => g != null).ToList();
+            var gruposSn = infNFe.det.Select(d => d.imposto.IBSCBS.gTribSN).Where(g => g != null).ToList();
+
+            infNFe.total.ISTot = null;
+            infNFe.total.IBSCBSTot = new IBSCBSTot
+            {
+                vBCIBSCBS = gruposIbsCbs.Sum(g => g.vBC),
+                gIBS = gruposIbsCbs.Any()
+                    ? new gIBS
+                    {
+                        gIBSUF = new gIBSUFTotal { vIBSUF = gruposIbsCbs.Sum(g => g.gIBSUF.vIBSUF) },
+                        gIBSMun = new gIBSMunTotal { vIBSMun = gruposIbsCbs.Sum(g => g.gIBSMun.vIBSMun) },
+                        vIBS = gruposIbsCbs.Sum(g => g.vIBS),
+                    }
+                    : null,
+                gCBS = gruposIbsCbs.Any()
+                    ? new gCBSTotal { vCBS = gruposIbsCbs.Sum(g => g.gCBS.vCBS) }
+                    : null,
+                gTribSN = gruposSn.Any()
+                    ? new gTribSNTotal
+                    {
+                        vIBSSN = gruposSn.Sum(g => g.gIBSSN?.vIBSSN ?? 0),
+                        vCBSSN = gruposSn.Sum(g => g.gCBSSN.vCBSSN),
+                    }
+                    : null,
+            };
+        }
+
+        /// <summary>
+        ///     Optantes do Simples Nacional (CRT 1 e 2) e regime normal com opção pendente (CRT 3 com tpRegimeIBSCBS).
+        /// </summary>
+        private bool DeveInformarSimplesNacional(emit emit)
+        {
+            return _configuracoes.EnviarTributacaoIbsCbsIs
+                && (
+                    emit.CRT == CRT.SimplesNacional
+                    || emit.CRT == CRT.SimplesNacionalExcessoSublimite
+                    || emit.tpRegimeIBSCBS != null
+                );
+        }
+
+        #endregion
 
         protected virtual ide GetIdentificacao(
             int numero,
@@ -3143,6 +3476,18 @@ namespace NFe.AppTeste
         private void CbxEnviarTributacaoDaReforma_OnClick(object sender, RoutedEventArgs e)
         {
             _configuracoes.EnviarTributacaoIbsCbsIs = CbxEnviarTributacaoDaReforma.IsChecked ?? false;
+        }
+
+        private void CboTpRegimeIbsCbs_OnSelectionChanged(
+            object sender,
+            System.Windows.Controls.SelectionChangedEventArgs e
+        )
+        {
+            //Índice 0 = não informar a tag
+            _configuracoes.Emitente.tpRegimeIBSCBS =
+                CboTpRegimeIbsCbs.SelectedIndex > 0
+                    ? (tpRegimeIBSCBS?)CboTpRegimeIbsCbs.SelectedIndex
+                    : null;
         }
     }
 }
