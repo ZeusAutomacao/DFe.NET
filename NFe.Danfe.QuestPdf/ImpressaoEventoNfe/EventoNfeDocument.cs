@@ -2,6 +2,7 @@
 using DFe.Utils;
 using NFe.Classes;
 using NFe.Classes.Servicos.Consulta;
+using NFe.Classes.Servicos.Tipos;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -145,7 +146,11 @@ public class EventoNfeDocument : IDocument
             {
                 x.RelativeItem().Column(c =>
                 {
-                    c.Item().AlignLeft().Text("CARTA DE CORREÇÃO ELETRÔNICA").FontSize(10).FontFamily(_fontFamily)
+                    var tpEvento = _procEventoNFe.evento.infEvento.tpEvento;
+                    var titulo = tpEvento == NFeTipoEvento.TeNfeCancelamento ? "CANCELAMENTO DE NF-e"
+                        : tpEvento == NFeTipoEvento.TeNfeCartaCorrecao ? "CARTA DE CORREÇÃO ELETRÔNICA"
+                        : _procEventoNFe.evento.infEvento.detEvento.descEvento;
+                    c.Item().AlignLeft().Text(titulo).FontSize(10).FontFamily(_fontFamily)
                         .Bold();
                 });
             });
@@ -203,7 +208,7 @@ public class EventoNfeDocument : IDocument
                         tx.Item().Border(0.5f).Column(txc =>
                         {
                             txc.Item().AlignLeft().AlignTop().PaddingLeft(2).Text("EVENTO").FontSize(5).FontFamily(_fontFamily);
-                            txc.Item().AlignCenter().AlignTop().Text(_procEventoNFe.evento.infEvento.tpEvento).FontSize(9).FontFamily(_fontFamily).Bold();
+                            txc.Item().AlignCenter().AlignTop().Text(((int)_procEventoNFe.evento.infEvento.tpEvento).ToString()).FontSize(9).FontFamily(_fontFamily).Bold();
                         });
                     });
 
@@ -503,44 +508,47 @@ public class EventoNfeDocument : IDocument
                 });
             });
 
-            column.Item().PaddingTop(10);
-
-            column.Item().Row(x =>
+            if (!string.IsNullOrEmpty(_procEventoNFe.evento.infEvento.detEvento.xCondUso))
             {
-                x.RelativeItem().Column(c =>
+                column.Item().PaddingTop(10);
+
+                column.Item().Row(x =>
                 {
-                    c.Item().AlignLeft().Text("CONDIÇÕES DE USO").FontSize(10).FontFamily(_fontFamily)
-                        .Bold();
-                });
-            });
-
-            column.Item().Border(0.5f).Row(x =>
-            {
-                x.RelativeItem().Table(t =>
-                {
-                    t.ColumnsDefinition(cd =>
+                    x.RelativeItem().Column(c =>
                     {
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                        cd.RelativeColumn();
-                    });
-
-
-                    t.Cell().RowSpan(8).ColumnSpan(12).Column(tx =>
-                    {
-                        tx.Item().Border(0.5f).PaddingLeft(2).Text(Regex.Replace(_procEventoNFe.evento.infEvento.detEvento.xCondUso.Replace("\r", string.Empty).Replace("\n", ""), @"\s+", " ")).FontSize(9).FontFamily(_fontFamily).Bold();
+                        c.Item().AlignLeft().Text("CONDIÇÕES DE USO").FontSize(10).FontFamily(_fontFamily)
+                            .Bold();
                     });
                 });
-            });
+
+                column.Item().Border(0.5f).Row(x =>
+                {
+                    x.RelativeItem().Table(t =>
+                    {
+                        t.ColumnsDefinition(cd =>
+                        {
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                            cd.RelativeColumn();
+                        });
+
+
+                        t.Cell().RowSpan(8).ColumnSpan(12).Column(tx =>
+                        {
+                            tx.Item().Border(0.5f).PaddingLeft(2).Text(Regex.Replace(_procEventoNFe.evento.infEvento.detEvento.xCondUso.Replace("\r", string.Empty).Replace("\n", ""), @"\s+", " ")).FontSize(9).FontFamily(_fontFamily).Bold();
+                        });
+                    });
+                });
+            }
 
             column.Item().PaddingTop(10);
 

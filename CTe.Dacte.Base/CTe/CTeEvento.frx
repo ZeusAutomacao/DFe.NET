@@ -87,6 +87,13 @@ namespace FastReport
       Text3.Text = ((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) == CTeTipoEvento.Cancelamento) ? 
         &quot;CONSULTE A AUTENTICIDADE DO CANCELAMENTO NO SITE DA SEFAZ AUTORIZADORA.&quot; : 
         &quot;CONSULTE A AUTENTICIDADE DA CARTA DE CORREÇÃO ELETRÔNICA NO SITE DA SEFAZ AUTORIZADORA&quot;;
+      if ((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) != CTeTipoEvento.Cancelamento &amp;&amp;
+          (CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) != CTeTipoEvento.CartaCorrecao)
+      {
+        Text1.Text = (String)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.detEvento.EventoContainer.descEvento&quot;);
+        Text2.Visible = false;
+        Text3.Visible = false;
+      }
             
       Text6.Text = Convert.ToInt32(((ModeloDocumento)Report.GetColumnValue(&quot;cteProc.CTe.infCte.ide.mod&quot;))).ToString();
             
@@ -188,7 +195,7 @@ namespace FastReport
       
       Text64.Text = ((String)Report.GetColumnValue(&quot;procEventoCTe.retEvento.infEvento.nProt&quot;)) + &quot;   &quot; + FormatDateTime(dhRegEvento, @&quot;dd/MM/yyyy HH:mm:ss&quot;);
       Text70.Text = Convert.ToInt32((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;)).ToString();
-      Text73.Text = ((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) == CTeTipoEvento.Cancelamento) ? &quot;DESCRIÇÃO&quot; : &quot;CONDIÇÕES DE USO&quot;;
+      Text73.Text = ((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) == CTeTipoEvento.CartaCorrecao) ? &quot;CONDIÇÕES DE USO&quot; : &quot;DESCRIÇÃO&quot;;
       
       if ((CTeTipoEvento)Report.GetColumnValue(&quot;procEventoCTe.eventoCTe.infEvento.tpEvento&quot;) == CTeTipoEvento.Cancelamento)
         Text55.Text = &quot;[procEventoCTe.eventoCTe.infEvento.detEvento.EventoContainer.xJust]&quot;;
