@@ -315,6 +315,7 @@ namespace NFe.Classes.Servicos.Tipos
     ///     212120 -  Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão
     ///     412120 -  Manifestação do Fisco sobre Pedido de Transferência de Crédito de IBS em Operações de Sucessão
     ///     412130 -  Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão
+    ///     412140 -  Tributação do Simples Nacional
     /// </summary>
     public enum NFeTipoEvento
     {
@@ -520,6 +521,13 @@ namespace NFe.Classes.Servicos.Tipos
         [Description("Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão")]
         [XmlEnum("412130")]
         TeNfeManifestacaoDoFiscoSobrePedidoDeTransferenciaDeCreditoDeCbsEmOperacoesDeSucessao = 412130,
+
+        /// <summary>
+        /// 412140 -  Tributação do Simples Nacional (gerado pelo Fisco para a NF-e e a NFC-e do Simples Nacional - NT 2026.005)
+        /// </summary>
+        [Description("Tributação do Simples Nacional")]
+        [XmlEnum("412140")]
+        TeNfeTributacaoDoSimplesNacional = 412140,
         
         /// <summary>
         /// 210200 – Confirmação da Operação

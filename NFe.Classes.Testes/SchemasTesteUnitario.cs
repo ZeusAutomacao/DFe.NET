@@ -80,6 +80,7 @@ public class SchemasTesteUnitario
     [DataRow("EPEC_v1.00.xsd")]
     [DataRow("e110001_v1.00.xsd")]
     [DataRow("e110300_v1.00.xsd")]
+    [DataRow("e412140_v1.00.xsd")]
     [DataRow("envCCe_v1.00.xsd")]
     [DataRow("envConfRecebto_v1.00.xsd")]
     [DataRow("envEPEC_v1.00.xsd")]
