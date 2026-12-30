@@ -250,7 +250,12 @@ namespace NFe.Classes.Servicos.Tipos
         /// <summary>
         ///     Serviço para permitir ao fornecedor atualizar a data da previsão de entrega ou disponibilização do bem ao adquirente, de forma a remover o débito do mês em que foi previsto inicialmente. 
         /// </summary>
-        RecepcaoEventoAtualizacaoDataPrevisaoDeEntrega
+        RecepcaoEventoAtualizacaoDataPrevisaoDeEntrega,
+
+        /// <summary>
+        ///     Serviço para permitir ao emitente vincular o DF-e a uma transação de pagamento (split payment) - NT 2026.006
+        /// </summary>
+        RecepcaoEventoVinculacaoTransacaoDePagamento
     }
 
     /// <summary>
@@ -289,6 +294,7 @@ namespace NFe.Classes.Servicos.Tipos
     ///     110193 - Cancelamento Insucesso na Entrega da NF-e
     ///     110750 - Conciliação Financeira da NF-e
     ///     110751 - Cancelamento Conciliação Financeira da NF-e
+    ///     110300 - Vinculação Pagamento
     ///     112110 - Informação de efetivo pagamento integral para liberar crédito presumido do adquirente
     ///     112120 - Importação em ALC/ZFM não convertida em isenção
     ///     112140 - Fornecimento não realizado com pagamento antecipado
@@ -309,6 +315,7 @@ namespace NFe.Classes.Servicos.Tipos
     ///     212120 -  Manifestação sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão
     ///     412120 -  Manifestação do Fisco sobre Pedido de Transferência de Crédito de IBS em Operações de Sucessão
     ///     412130 -  Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operações de Sucessão
+    ///     412140 -  Tributação do Simples Nacional
     /// </summary>
     public enum NFeTipoEvento
     {
@@ -425,6 +432,13 @@ namespace NFe.Classes.Servicos.Tipos
         TeNfeAtualizacaoDaDataDePrevisaoDeEntrega = 112150,
         
         /// <summary>
+        /// 110300 - Vinculação Pagamento
+        /// </summary>
+        [Description("Vinculação Pagamento")]
+        [XmlEnum("110300")]
+        TeNfeVinculacaoPagamento = 110300,
+        
+        /// <summary>
         /// 211110 - Solicitação de Apropriação de crédito presumido
         /// </summary>
         [Description("Solicitação de Apropriação de crédito presumido")]
@@ -507,6 +521,13 @@ namespace NFe.Classes.Servicos.Tipos
         [Description("Manifestação do Fisco sobre Pedido de Transferência de Crédito de CBS em Operação de Sucessão")]
         [XmlEnum("412130")]
         TeNfeManifestacaoDoFiscoSobrePedidoDeTransferenciaDeCreditoDeCbsEmOperacoesDeSucessao = 412130,
+
+        /// <summary>
+        /// 412140 -  Tributação do Simples Nacional (gerado pelo Fisco para a NF-e e a NFC-e do Simples Nacional - NT 2026.005)
+        /// </summary>
+        [Description("Tributação do Simples Nacional")]
+        [XmlEnum("412140")]
+        TeNfeTributacaoDoSimplesNacional = 412140,
         
         /// <summary>
         /// 210200 – Confirmação da Operação

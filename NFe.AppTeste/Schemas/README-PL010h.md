@@ -1,6 +1,6 @@
-# Schemas NF-e PL_010g v1.03
+# Schemas NF-e PL_010h v1.03
 
-O pacote incremental publicado em 26/10/2026 no Portal da NF-e contém oito XSDs.
+O pacote incremental publicado em 13/11/2026 no Portal da NF-e contém nove XSDs.
 As pastas `NFe/` e `Evento/` do ZIP foram reunidas nesta pasta para resolver os
 includes utilizados pela biblioteca.
 
@@ -11,13 +11,14 @@ includes utilizados pela biblioteca.
 - `xmldsig-core-schema_v1.01.xsd`
 - `e110001_v1.00.xsd`
 - `e110300_v1.00.xsd`
+- `e412140_v1.00.xsd`
 - `tiposBasico_v1.03.xsd`
 
-[Download do pacote oficial](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=EQhOQMgipXY%3D).
-O SHA-256 do ZIP é `b329ecbe7e4c05a41bfbc1527f105defb7047328acfeada7c77e1666da485eaf`.
-As oito entradas conferem com o conteúdo oficial. No checkout da revisão,
+[Download do pacote oficial](https://www.nfe.fazenda.gov.br/portal/exibirArquivo.aspx?conteudo=YhWikFoTxUo%3D).
+O SHA-256 do ZIP é `bcbf6b277f79a6983d69016dfe0430f09b8a191997a4706a24938acddc18dc81`.
+As nove entradas conferem com o conteúdo oficial. No checkout da revisão,
 `DFeTiposBasicos_v1.00.xsd`, `leiauteNFe_v4.00.xsd` e `tiposBasico_v4.00.xsd`
-diferiam do ZIP apenas pelos finais de linha. Os outros cinco coincidiam byte a byte.
+diferiam do ZIP apenas pelos finais de linha. Os outros seis coincidiam byte a byte.
 
 ## Compatibilidade com os eventos existentes
 

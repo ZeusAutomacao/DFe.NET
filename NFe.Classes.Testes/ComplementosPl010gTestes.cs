@@ -37,6 +37,60 @@ public class ComplementosPl010gTestes
     }
 
     [TestMethod]
+    public void DadasDuasTransacoesDePagamentoQuandoSerializarEntaoDeveGerarUmUnicoGrupoGPgtoVincValidoComOsDadosDasTransacoesNaOrdemInformada()
+    {
+        // Arrange
+        var nota = new infNFe
+        {
+            gPgtoVinc = DuasTransacoesDePagamento.Select(t => new gPgtoVincItem
+            {
+                nPag = t.nPag, idTransacao = t.idTransacao, tpMeioPgto = t.tpMeioPgto,
+                CNPJReceb = t.CNPJReceb, CNPJBasePSP = t.CNPJBasePSP
+            }).ToList()
+        };
+
+        // Act
+        var xml = XElement.Parse(SchemaTesteAuxiliar.Serializar(nota));
+
+        // Assert
+        var grupo = xml.Elements(N + "gPgtoVinc").Single();
+        var rejeicoes = SchemaTesteAuxiliar.ValidarPagamentoVinculado(grupo);
+        Assert.AreEqual(0, rejeicoes.Count, string.Join(Environment.NewLine, rejeicoes));
+        
+        var pagamentos = grupo.Elements().ToArray();
+        CollectionAssert.AreEqual(new[] { "gPgto", "gPgto" }, pagamentos.Select(p => p.Name.LocalName).ToArray());
+        CollectionAssert.AreEqual(DuasTransacoesDePagamento, 
+            pagamentos.Select(p => ((string?)p.Attribute("nPag"), (string?)p.Attribute("idTransacao"), (string?)p.Element(N + "tpMeioPgto"),
+                                             (string?)p.Element(N + "CNPJReceb"), (string?)p.Element(N + "CNPJBasePSP"))).ToArray());
+    }
+
+    [TestMethod]
+    public void DadoXmlComDuasTransacoesDePagamentoQuandoDesserializarEntaoDeveCarregarOsDadosDasDuasTransacoesNaOrdemDoXml()
+    {
+        // Arrange
+        var xml = $"<infNFe xmlns=\"{SchemaTesteAuxiliar.NamespaceNFe}\"><gPgtoVinc>" +
+                        "<gPgto nPag=\"1\" idTransacao=\"BOLETO123\"><tpMeioPgto>15</tpMeioPgto>" +
+                        "<CNPJReceb>12345678000195</CNPJReceb><CNPJBasePSP>12345678</CNPJBasePSP></gPgto>" +
+                        "<gPgto nPag=\"2\" idTransacao=\"PIX456\"><tpMeioPgto>17</tpMeioPgto>" +
+                        "<CNPJReceb>11222333000181</CNPJReceb><CNPJBasePSP>87654321</CNPJBasePSP></gPgto>" +
+                        "</gPgtoVinc></infNFe>";
+
+        // Act
+        var nota = SchemaTesteAuxiliar.Desserializar<infNFe>(xml);
+
+        // Assert
+        CollectionAssert.AreEqual(DuasTransacoesDePagamento, 
+                                  nota.gPgtoVinc.Select(p => (p.nPag, p.idTransacao, p.tpMeioPgto, p.CNPJReceb, p.CNPJBasePSP)).ToArray());
+    }
+
+    /// <summary>Boleto (15) e Pix (17), cada um com seu nPag, idTransacao, recebedor e PSP.</summary>
+    private static readonly (string nPag, string idTransacao, string tpMeioPgto, string CNPJReceb, string CNPJBasePSP)[] DuasTransacoesDePagamento =
+    {
+        ("1", "BOLETO123", "15", "12345678000195", "12345678"),
+        ("2", "PIX456", "17", "11222333000181", "87654321")
+    };
+
+    [TestMethod]
     public void MonofasiaSerializaAdRemAdValoremEValoresComSuasPrecisoes()
     {
         var tributo = new gIBSCBSMono
